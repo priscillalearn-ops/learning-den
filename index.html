@@ -518,6 +518,13 @@ const SHAPE={
  winwitch:['222222222222','2111121yy112','211112yyyy12','2k1k12yyyy12','222222222222','2kkkk2111112','21kk12111112','211112111k12','222222222222'],
  spider:['k......k','.k....k.','..kkkk..','kkrkkrkk','..kkkk..','.k.kk.k.','k......k','........'],
  pxmas:['2222222','2111112','211G112','21GGG12','2GGyGG2','21GGG12','2GGGGG2','211o112','2222222'],
+ /* 聖誕節新品（2026-11-30） */
+ pgift:['2222222','21y1y12','211y112','2rryrr2','2rryrr2','2yyyyy2','2rryrr2','2111112','2222222'],
+ winxmas:['222222222222','2w1112111yy2','2111w2111yy2','21w112w11112','222222222222','211G1211w112','21GrG2111G12','2GGGG21GGyG2','222222222222'],
+ xtree:['..y...','..G...','.GrG..','.GGG..','GyGGr.','GGGGG.','.2222.','..22..'],
+ lampwreath:['.rr.','rGGr','GyyG','rGGr','.2..','.2..','.2..','.2..','.2..','222.'],
+ rugcane:['.111111111111111111.','rwrwrwrwrwrwrwrwrwrw','.111111111111111111.'],
+ gingerman:['..oooo..','.okooko.','..owwo..','oooooooo','..oroo..','..oroo..','.oo..oo.','.o....o.'],
  /* 盲盒冬季雪夜系列（2026-11-28） */
  psnow:['2222222','2111112','2w1w1w2','211w112','21www12','211w112','2w1w1w2','2111112','2222222'],
  rugsnow:['.111111111111111111.','1w1B1w1B1w1B1w1B1w1B','.111111111111111111.'],
@@ -620,6 +627,19 @@ const SHOP=[
  {id:'acc_catears',slot:'acc',name:'黑貓耳朵',price:150,acc:'catears',from:'10-01',until:'11-07',season:'萬聖節',fresh:1},
  {id:'hat_santa',slot:'hat',name:'聖誕帽',price:150,hat:'santa',c:['#d94f4f'],from:'12-01',until:'12-31',season:'聖誕節'},
  {id:'pet_reindeer',slot:'pet',name:'麋鹿',price:400,g:'reindeer',from:'12-01',until:'12-31',season:'聖誕節'},
+ /* 2026 聖誕節新品（11/30 加） */
+ {id:'pet_gingerbread',slot:'pet',name:'薑餅人',price:300,g:'gingerman',from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'hat_santa_green',slot:'hat',name:'綠色聖誕帽',price:150,hat:'santa',c:['#2f7045'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'top_santa',slot:'top',name:'聖誕老人紅衣',price:150,c:['#c8303a'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'top_elf',slot:'top',name:'小精靈綠衣',price:150,c:['#2f7045'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'wall_xmas',slot:'wall',name:'聖誕夜壁紙',price:200,c:['#2a1418','#d94f4f'],stars:true,from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'floor_xmas',slot:'floor',name:'紅綠格子地板',price:150,c:['#7a2a2a','#2f5a3a'],check:true,from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'win_xmas',slot:'window',name:'聖誕夜窗',price:180,g:'winxmas',c:['#1d2a5c','#5a3d2b'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'poster_gift',slot:'poster',name:'聖誕禮物海報',price:100,g:'pgift',c:['#1d2a5c','#c98a3a'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'plant_xmastree',slot:'plant',name:'小聖誕樹',price:160,g:'xtree',c:['#4caf50','#d94f4f'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'lamp_wreath',slot:'lamp',name:'花圈立燈',price:140,g:'lampwreath',c:['#2f7045','#5a3d2b'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'rug_cane',slot:'rug',name:'拐杖糖地毯',price:130,g:'rugcane',c:['#2f7045'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ {id:'bed_xmas',slot:'bed',name:'聖誕星星床',price:350,g:'bedstar',c:['#2f7045','#c8303a'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
  /* 探險隊才拿得到 */
  {id:'hat_explorer',slot:'hat',name:'探險家帽',price:9999,hat:'cap',c:['#c98a3a'],bundle:'expedition'},
  {id:'pet_babydragon',slot:'pet',name:'小火龍',price:9999,g:'babydragon',bundle:'expedition'},
@@ -874,7 +894,7 @@ function itemThumb(it){
    跟資料庫的 coins_earned() 同一套算法；線上版買東西時由資料庫再算一次，改網頁也灌不了金幣。 */
 const MILESTONES=[[3,20],[7,50],[15,100],[30,200],[60,400],[100,800]];
 /* 活動週（段考週加成）：線上版從資料庫 app_events 讀；單機版用這份。期間內答題、專注、任務金幣 × mult，答題／專注還會隨機掉盲盒券 */
-let EVENTS=[{name:'段考預備週加成',start:'2026-10-05',end:'2026-10-11',mult:2,drop:.4},{name:'段考週加成',start:'2026-10-12',end:'2026-10-18',mult:3,drop:.4},{name:'段考預備週加成',start:'2026-11-16',end:'2026-11-22',mult:2,drop:.4}];
+let EVENTS=[{name:'段考預備週加成',start:'2026-10-05',end:'2026-10-11',mult:2,drop:.4},{name:'段考週加成',start:'2026-10-12',end:'2026-10-18',mult:3,drop:.4},{name:'段考預備週加成',start:'2026-11-16',end:'2026-11-22',mult:2,drop:.4},{name:'段考週加成',start:'2026-11-30',end:'2026-12-06',mult:3,drop:.4}];
 const evMult=day=>EVENTS.reduce((m,e)=>day>=e.start&&day<=e.end?Math.max(m,e.mult):m,1);
 const curEvent=()=>EVENTS.filter(e=>today()>=e.start&&today()<=e.end).sort((a,b)=>b.mult-a.mult)[0]||null;
 async function eventRoll(kind){
@@ -3455,6 +3475,11 @@ async function showStarter(){
 /* ---------- 更新介紹：每次更新後第一次打開跳一次「這次更新了什麼」，我的 → 更新紀錄 可以再看 ----------
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
+ {v:'2026-11-30',title:'段考週 3 倍加成＋聖誕節新品',items:[
+  ['fire','段考週加成 ×3（11/30～12/6）','這週答題、專注賺的金幣都是 3 倍，每天還有機會掉盲盒券！段考加油！',()=>go('daily')],
+  ['coin','聖誕節新品 12 件（12/1 上架）','薑餅人寵物、聖誕老人紅衣、小精靈綠衣、綠色聖誕帽、聖誕夜壁紙、紅綠格子地板、聖誕夜窗、小聖誕樹、花圈立燈、拐杖糖地毯、聖誕星星床、禮物海報，只賣到 12/31！',()=>renderShop('room','city')],
+  ['card','建議箱延長到 1/31','還有想要的功能或發現問題，都可以繼續投建議箱，被採用有金幣獎勵！',()=>openSuggest()],
+ ]},
  {v:'2026-11-28',title:'盲盒換新：冬季雪夜系列',items:[
   ['capsule','冬季雪夜系列 13 款','魔法盲盒換新一批：冰晶龍、冰雪后冠（SSR）、雪狐、毛絨耳罩、下雪窗（SR）、小北極熊、毛線帽…上一批已經絕版抽不到，你抽過的都還在百貨公司！',()=>{go('games');setTimeout(gGacha,200)}],
  ]},
@@ -5390,7 +5415,7 @@ async function checkClassLink(){
   m.querySelector('#cljoin').onclick=async()=>{const old=S.cls;S.cls=c;if(ONLINE&&await cloud.saveProfile()===undefined){S.cls=old;return}save();m.remove();toast(`加入 ${c} 讀書會了！`)};
 }
 /* ---------- 上架建議箱：學生寫建議，老師給 100～1000 金幣或回覆 ---------- */
-const SUGG_UNTIL='2026-11-30',SUGG_CAT=[['feature','想要的新功能'],['question','題目內容'],['bug','遇到的問題'],['other','其他']];
+const SUGG_UNTIL='2027-01-31',SUGG_CAT=[['feature','想要的新功能'],['question','題目內容'],['bug','遇到的問題'],['other','其他']];
 const suggOn=()=>today()<=SUGG_UNTIL;
 async function openSuggest(){
   const mine=ONLINE?(await cloud.run(()=>sb.rpc('my_suggestions'))||[]):[];
