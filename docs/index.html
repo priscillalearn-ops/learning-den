@@ -370,7 +370,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load()||{};
 /* 邀請連結 ?invite=ABC123：先記下來，建好角色後自動填入 */
-try{const q=new URLSearchParams(location.search),iv=q.get('invite'),cl=q.get('class');if(iv)localStorage.setItem('wordden.invite',iv.trim().toUpperCase().slice(0,8));if(cl)localStorage.setItem('wordden.class',cl.trim().slice(0,8))}catch(e){}
+try{const q=new URLSearchParams(location.search),iv=q.get('invite'),cl=q.get('class'),pl=q.get('play');if(pl)sessionStorage.setItem('wordden.play',pl);if(iv)localStorage.setItem('wordden.invite',iv.trim().toUpperCase().slice(0,8));if(cl)localStorage.setItem('wordden.class',cl.trim().slice(0,8))}catch(e){}
 const pendingClass=()=>{try{return localStorage.getItem('wordden.class')||''}catch(e){return ''}};
 const dropClass=()=>{try{localStorage.removeItem('wordden.class')}catch(e){}};
 function fresh(){return{name:'',tier:'',cls:'',answers:{},comments:{},days:{},minutes:{},cards:{},blocked:[],timerLen:0,scopes:{},wrong:{},timer:null,owned:{},look:{},remind:'2000',tx:0,bank:null,gday:null,meals:{},joined:''}}
@@ -907,7 +907,7 @@ function itemThumb(it){
    跟資料庫的 coins_earned() 同一套算法；線上版買東西時由資料庫再算一次，改網頁也灌不了金幣。 */
 const MILESTONES=[[3,20],[7,50],[15,100],[30,200],[60,400],[100,800]];
 /* 活動週（段考週加成）：線上版從資料庫 app_events 讀；單機版用這份。期間內答題、專注、任務金幣 × mult，答題／專注還會隨機掉盲盒券 */
-let EVENTS=[{name:'段考預備週加成',start:'2026-10-05',end:'2026-10-11',mult:2,drop:.4},{name:'段考週加成',start:'2026-10-12',end:'2026-10-18',mult:3,drop:.4},{name:'段考預備週加成',start:'2026-11-16',end:'2026-11-22',mult:2,drop:.4},{name:'段考週加成',start:'2026-11-30',end:'2026-12-06',mult:3,drop:.4}];
+let EVENTS=[{name:'段考預備週加成',start:'2026-10-05',end:'2026-10-11',mult:2,drop:.4},{name:'段考週加成',start:'2026-10-12',end:'2026-10-18',mult:3,drop:.4},{name:'段考預備週加成',start:'2026-11-16',end:'2026-11-22',mult:2,drop:.4},{name:'段考週加成',start:'2026-11-30',end:'2026-12-03',mult:3,drop:.4}];
 const evMult=day=>EVENTS.reduce((m,e)=>day>=e.start&&day<=e.end?Math.max(m,e.mult):m,1);
 const curEvent=()=>EVENTS.filter(e=>today()>=e.start&&today()<=e.end).sort((a,b)=>b.mult-a.mult)[0]||null;
 async function eventRoll(kind){
@@ -1216,8 +1216,8 @@ let gardenBack=null;
 /* ---------- 遊戲區：單字翻牌、60 秒快答、雙倍挑戰、銀行 ----------
    線上版的金幣進出全部由資料庫函式處理（claim_game、start/submit_challenge、bank_move），
    網頁只顯示結果；單機版在瀏覽器裡用同樣的規則模擬。 */
-const GAME_CAP=40,GAME_KEYS=['match','speed','granny','tower','halloween','trick','words','adventure','hideseek'],GAME_MAX=15,CHAL_STAKES=[10,30,50,100],CHAL_PER_DAY=3,BANK_RATE=.02,BANK_DAY_MAX=20;
-function gday(){if(!S.gday||S.gday.d!==today())S.gday={d:today(),match:0,speed:0,granny:0,tower:0,halloween:0,trick:0,words:0,adventure:0,hideseek:0,npc:0,chal:0};GAME_KEYS.forEach(k=>S.gday[k]=S.gday[k]||0);S.gday.npc=S.gday.npc||0;return S.gday}
+const GAME_CAP=40,GAME_KEYS=['match','speed','granny','tower','halloween','trick','words','adventure','hideseek','snowball'],GAME_MAX=15,CHAL_STAKES=[10,30,50,100],CHAL_PER_DAY=3,BANK_RATE=.02,BANK_DAY_MAX=20;
+function gday(){if(!S.gday||S.gday.d!==today())S.gday={d:today(),match:0,speed:0,granny:0,tower:0,halloween:0,trick:0,words:0,adventure:0,hideseek:0,snowball:0,npc:0,chal:0};GAME_KEYS.forEach(k=>S.gday[k]=S.gday[k]||0);S.gday.npc=S.gday.npc||0;return S.gday}
 /* 資料庫回傳錢包餘額時，用它校正本機的流水帳總和 */
 function syncWallet(w){if(typeof w==='number'){S.tx=w-(coinsEarned()-coinsSpent());save()}}
 function gameShell(title,body,back){
@@ -1233,6 +1233,7 @@ function renderGames(){
   const card=(id,sp,name,desc,note)=>`<button class="frow" data-g="${id}" style="padding:12px"><span data-s="${sp}" data-z="4"></span><span class="grow"><span style="font-size:16px">${name}</span><br><span class="small">${desc}</span></span><span class="small" style="text-align:right">${note}</span></button>`;
   $('#view').innerHTML=`${header()}<div class="bar"><h2>遊樂場</h2><button class="btn ghost" id="gcity" style="padding:5px 10px;font-size:13px">← 城市</button></div>
    <div class="flist">
+     ${snowSeason()?card('snow','xtree','⛄ 打雪仗','答聖誕單字丟雪球，打中對手・只到 12/31',`今天 ${g.snowball||0}/${GAME_CAP}`):''}
      ${halloween()?card('trick','candy','🎃 不給糖就搗蛋','敲門答萬聖節單字換糖果・只到 11/7',`今天 ${g.trick}/${GAME_CAP}`):''}
      ${card('arena','sword','知識競技場','1 對 1 搶答，像知識王一樣比快比準','對戰排行')}
      ${card('adv','castle','冒險打怪','用英文打倒怪物，闖過 15 層',`今天 ${g.adventure||0}/${GAME_CAP}`)}
@@ -1247,7 +1248,7 @@ function renderGames(){
    <p class="demo" style="text-align:left;line-height:1.6">小遊戲每場最多 ${GAME_MAX}～${lvMax(4)} 金幣（關卡越後面越多），每種每天最多 ${GAME_CAP}。雙倍挑戰要靠實力，不是靠運氣。</p>`;
   paintSprites($('#view'));
   $('#gcity').onclick=()=>go('city');
-  $('#view').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>(GLV[b.dataset.g]?()=>pickLevel(b.dataset.g):{arena:gArena,chal:gChal,gacha:gGacha,bank:gBank,trick:gTrick,wb:()=>renderWordbook('games'),adv:renderAdventure}[b.dataset.g])());
+  $('#view').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>(GLV[b.dataset.g]?()=>pickLevel(b.dataset.g):{arena:gArena,chal:gChal,gacha:gGacha,bank:gBank,trick:gTrick,snow:gSnow,wb:()=>renderWordbook('games'),adv:renderAdventure}[b.dataset.g])());
 }
 /* ---------- 單字本：依版本 → 冊 → 課 背單字，玩單字小遊戲 ----------
    單字表在 banks/words-{kid,teen,sage}.json，由 tools/wordbook.py 從題庫產生（每個字：英文、中文、詞性、例句）。
@@ -1507,7 +1508,7 @@ async function claimGame(game,score,lv=1){
   S.gamesPlayed=(S.gamesPlayed||0)+1;
   const g=gday();let r;
   if(ONLINE){const res=await cloud.rpc('claim_game',{p_game:game,p_score:score,p_level:lv});if(!res)return 0;r=res.reward;syncWallet(res.wallet)}
-  else{r=Math.max(0,Math.min(score,game==='halloween'||game==='trick'||game==='adventure'?20:game==='hideseek'?15:game==='npc'?5:lvMax(lv),GAME_CAP-g[game]));S.tx=(S.tx||0)+r}
+  else{r=Math.max(0,Math.min(score,game==='halloween'||game==='trick'||game==='adventure'||game==='snowball'?20:game==='hideseek'?15:game==='npc'?5:lvMax(lv),GAME_CAP-g[game]));S.tx=(S.tx||0)+r}
   g[game]+=r;g.plays=(g.plays||0)+1;save();return r;
 }
 /* 單字翻牌：6 組英文／中文 */
@@ -2209,6 +2210,103 @@ function gTrick(){
   }
   const hudEl=$('#tkhud');street();hud();
 }
+/* ---------- 聖誕節「打雪仗」（12/1～12/31，2026-12-04 新增） ----------
+   雪地上有 3 座雪堡，對手會從其中一座探頭，頭上舉著聖誕單字題目。選對的雪球丟過去就打中，
+   答錯或時間到，對手的雪球會砸過來、扣一隻手套（共 3 隻）。一場 12 個對手。
+   打中 1 分；連中 3 次以上每次多 1 分；金色帽子的「雪球王」打中 3 分。時間條會隨連中變短。
+   分數換金幣，每場最多 20、每天最多 40（線上版由資料庫 claim_game 'snowball' 把關，只在 12 月開放）。 */
+const SNOW_ROUNDS=12,SNOW_MAX=20;
+const snowSeason=()=>new Date().getMonth()===11;
+function gSnow(){
+  if(!snowSeason()){toast('打雪仗只在 12 月開放，明年冬天見！');return}
+  if(needFood())return;
+  const lv={kid:[1],teen:[1,2],sage:[2,3]}[S.tier]||[1,2],pool=XMAS_WORDS.filter(w=>lv.includes(w[2]));
+  const words=pool.slice().sort(()=>Math.random()-.5),king=1+Math.floor(Math.random()*(SNOW_ROUNDS-2));
+  const base=S.tier==='kid'?7000:S.tier==='sage'?5500:6000;
+  let round=0,lives=3,pts=0,hits=0,streak=0,best=0,busy=false,done=false,tick=null,cur=null;const learned=[];
+  gameShell('打雪仗',`<p class="small" id="snhud" style="margin:0;text-align:center"></p>
+    <div id="snf" style="position:relative;height:170px;border:3px solid var(--ink);overflow:hidden;background:linear-gradient(#24365e 0,#3b5a8c 45%,#e8f0fb 46%,#ffffff 100%)">
+      <div id="snflakes" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div>
+      ${[0,1,2].map(i=>`<div class="snfort" data-f="${i}" style="left:${8+i*31}%"><div class="snfoe"></div><b></b></div>`).join('')}
+      <div id="snball" aria-hidden="true"></div><div id="snsplat" aria-hidden="true"></div>
+    </div>
+    <div class="gbar" id="snbar"><i></i></div><div id="snq" class="gq"></div>`);
+  if(!document.getElementById('snowcss'))document.head.insertAdjacentHTML('beforeend',`<style id="snowcss">
+.snfort{position:absolute;bottom:10px;width:26%;height:110px}
+.snfort b{position:absolute;left:0;right:0;bottom:0;height:34px;background:#fff;border:3px solid #9fb4d6;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:inset 0 -8px 0 #dbe6f5;z-index:2}
+.snfoe{position:absolute;left:50%;bottom:22px;transform:translate(-50%,95px);transition:transform .25s;z-index:1;text-align:center}
+.snfort.up .snfoe{transform:translate(-50%,0)}.snfort.hit .snfoe{animation:snhit .5s forwards}
+@keyframes snhit{30%{transform:translate(-50%,-6px) rotate(-14deg)}100%{transform:translate(-50%,95px) rotate(-30deg)}}
+.snfoe .snsign{display:block;font-size:12px;background:var(--paper);color:var(--night);border:2px solid var(--ink);padding:1px 5px;margin-bottom:2px;white-space:nowrap}
+.snfoe.king .snsign{background:var(--gold)}
+#snball{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #9fb4d6;left:50%;bottom:-20px;opacity:0;z-index:3;pointer-events:none}
+#snball.fly{animation:snfly .35s ease-out forwards}
+@keyframes snfly{0%{opacity:1;transform:translate(-50%,0) scale(1.4)}100%{opacity:1;left:var(--tx);bottom:80px;transform:translate(-50%,0) scale(.6)}}
+#snsplat{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;background:radial-gradient(circle at 50% 55%,#fff 0 22%,rgba(255,255,255,.85) 30%,transparent 46%),radial-gradient(circle at 30% 40%,#fff 0 9%,transparent 13%),radial-gradient(circle at 72% 64%,#fff 0 8%,transparent 12%)}
+#snsplat.on{animation:snsplat .9s forwards}@keyframes snsplat{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.05)}70%{opacity:.9}100%{opacity:0}}
+.snflake{position:absolute;top:-6px;width:3px;height:3px;background:#fff;opacity:.85;animation:snfall linear infinite}
+@keyframes snfall{to{transform:translate(12px,160px)}}
+</style>`);
+  $('#snflakes').innerHTML=Array.from({length:22},(_,i)=>`<i class="snflake" style="left:${(i*4.7)%100}%;animation-duration:${3+(i%5)}s;animation-delay:-${i%4}s"></i>`).join('');
+  const alive=()=>$('#snhud')===hudEl;
+  const hud=()=>{$('#snhud').innerHTML=`第 <b>${Math.min(round,SNOW_ROUNDS)}</b>／${SNOW_ROUNDS} 個對手・分數 <b style="color:var(--gold)">${pts}</b>・手套 ${'🧤'.repeat(lives)}${'・'.repeat(3-lives)}`};
+  const forts=()=>[...$('#snf').querySelectorAll('.snfort')];
+  function next(){
+    if(!alive()||done)return;
+    if(!lives||round>=SNOW_ROUNDS){finish();return}
+    round++;busy=false;hud();
+    const w=words[(round-1)%words.length],f=Math.floor(Math.random()*3),isKing=round===king,en=Math.random()<.5;
+    const opts=[w,...pool.filter(x=>x!==w).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+    cur={w,f,isKing,en,opts};
+    const sp=isKing?'master':['kid','teen','sage'][Math.floor(Math.random()*3)];
+    forts().forEach((el,i)=>{el.classList.remove('up','hit');const foe=el.querySelector('.snfoe');foe.className='snfoe'+(i===f&&isKing?' king':'');
+      foe.innerHTML=i===f?`<span class="snsign">${isKing?'👑 ':''}${esc(en?w[0]:w[1])}</span><span data-s="${sp}" data-z="6"></span>`:''});
+    paintSprites($('#snf'));
+    setTimeout(()=>{if(alive()&&cur&&cur.w===w)forts()[f].classList.add('up')},60);
+    if(isKing){gsfx('star');gpop($('#snf'),'雪球王出現！','#ffd166',true)}
+    $('#snq').innerHTML=`<div class="box paper" style="display:flex;flex-direction:column;gap:8px">
+      <p class="lbl" style="margin:0">${isKing?'打中雪球王得 3 分！':'選對的雪球丟過去！'}</p>
+      <div class="qtext">${en?`「${esc(w[0])}」是什麼意思？`:`「${esc(w[1])}」的英文是？`}</div>
+      ${opts.map((o,k)=>`<button class="btn opt" data-sn="${k}" style="padding:7px 10px">❄ ${'ABCD'[k]}. ${esc(en?o[1]:o[0])}</button>`).join('')}
+      <p class="small gkeys" style="margin:0;text-align:center">鍵盤按 1～4 也能丟</p></div>`;
+    $('#snq').querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>answer(+b.dataset.sn,b));
+    const limit=Math.max(3000,base-Math.min(streak,6)*350),t0=Date.now(),bar=$('#snbar');
+    clearInterval(tick);tick=setInterval(()=>{if(!alive()){clearInterval(tick);return}
+      const left=limit-(Date.now()-t0);bar.firstElementChild.style.transform=`scaleX(${Math.max(0,left/limit)})`;bar.classList.toggle('low',left<limit*.3);
+      if(left<=0){clearInterval(tick);answer(-1,null)}},100);
+  }
+  function answer(k,b){
+    if(busy||done||!cur)return;busy=true;clearInterval(tick);
+    const {w,f,isKing,opts}=cur,ok=k>=0&&opts[k]===w;
+    $('#snq').querySelectorAll('[data-sn]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.sn]===w)x.classList.add('right')});
+    speak(w[0]);learned.push(w);
+    if(ok){
+      streak++;best=Math.max(best,streak);hits++;const add=isKing?3:streak>=3?2:1;pts+=add;
+      const ball=$('#snball');ball.style.setProperty('--tx',(21+f*31)+'%');gfx(ball,'fly',400);gsfx('hit');
+      setTimeout(()=>{if(!alive())return;forts()[f].classList.add('hit');gpop($('#snf'),`+${add}`,isKing?'#ffd166':'#9fe1cb',isKing,21+f*31,20);gStreak($('#snf'),streak)},330);
+    }else{
+      streak=0;lives--;if(b)b.classList.add('wrong');gsfx('hurt');gbuzz([60,40,60]);
+      gfx($('#snsplat'),'on',900);gfx($('#snf'),'gshk',400);
+      toast(`${k<0?'太慢了，':''}被雪球砸中！正確是 ${w[0]}（${w[1]}）`);
+    }
+    hud();setTimeout(next,ok?900:1700);
+  }
+  async function finish(){
+    if(done)return;done=true;clearInterval(tick);
+    const score=Math.min(SNOW_MAX,pts),r=score?await claimGame('snowball',score,1):0;
+    const nb=pts>(S.snowBest||0);S.snowBest=Math.max(S.snowBest||0,pts);save();
+    gsfx(lives?'win':'lose');
+    const m=modal(`<div style="display:flex;justify-content:center;gap:8px"><span data-s="xtree" data-z="6"></span><span data-s="gift" data-z="6"></span></div>
+      <h2 style="text-align:center">${lives?'雪仗打贏了！':'手套都濕透了！'}</h2>
+      <p style="text-align:center;margin:0">打中 ${hits}／${round} 個・最多連中 ${best}・${pts} 分${nb?'・新紀錄！':`・最佳 ${S.snowBest} 分`}</p>
+      <p style="text-align:center;margin:0;color:var(--gold)">${score?(r?`+${r} 金幣`:'今天的打雪仗金幣領滿了'):'一個都沒打中，再試一次！'}</p>
+      <div class="box paper" style="padding:8px 10px"><p class="lbl" style="margin:0 0 4px">這場的單字</p><div class="qtext" style="font-size:15px">${learned.map(w=>`${esc(w[0])}　${esc(w[1])}`).join('<br>')}</div></div>
+      <div class="row"><button class="btn" id="snhub">回遊樂場</button><button class="btn gold" id="snre">再玩一次</button></div>`);
+    m.querySelector('#snhub').onclick=()=>{m.remove();go('games')};
+    m.querySelector('#snre').onclick=()=>{m.remove();gSnow()};
+  }
+  const hudEl=$('#snhud');hud();setTimeout(next,400);
+}
 /* ---------- 聖誕節預告（11/8～11/30）／聖誕節（12 月）：點廣場的聖誕樹 ----------
    預告只露一點點：限定商品用剪影、活動名稱打問號，12/1 再揭曉。 */
 function xmasOpen(){
@@ -2226,10 +2324,11 @@ function xmasOpen(){
       <div class="box" style="background:var(--deep)"><p class="lbl" style="margin:0 0 6px">聖誕限定商品（還看不清楚）</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${items.map(shadow).join('')}<div style="font-size:28px;line-height:40px;color:var(--lilac)">＋？</div></div></div>
       <p class="small" style="margin:0;text-align:center">先存金幣吧！讀書、答題、玩小遊戲都能賺。</p>`
-    :`<button class="btn gold" id="xadv">打開降臨月曆${adventDay()?'（每天開一格）':''}</button><button class="btn" id="xshop">去百貨公司看聖誕商品</button>`}
+    :`<button class="btn gold" id="xadv">打開降臨月曆${adventDay()?'（每天開一格）':''}</button><button class="btn" id="xsnow">⛄ 打雪仗（小遊戲）</button><button class="btn" id="xshop">去百貨公司看聖誕商品</button>`}
     <button class="btn ghost" data-close>${pre?'好期待！':'關閉'}</button>`);
   if(m.querySelector('#xshop'))m.querySelector('#xshop').onclick=()=>{m.remove();renderShop('wear','city')};
   if(m.querySelector('#xadv'))m.querySelector('#xadv').onclick=()=>{m.remove();openAdvent()};
+  if(m.querySelector('#xsnow'))m.querySelector('#xsnow').onclick=()=>{m.remove();gSnow()};
 }
 /* ---------- 聖誕降臨月曆（12/1～12/25） ----------
    每天開當天那一格：答對一題聖誕單字才打開，答錯會看到正確答案、可以再一題。
@@ -2345,6 +2444,7 @@ function cityTap(tx,ty){
   if(CITY[ty]&&CITY[ty][tx]==='~'){const p=bfs(me.x,me.y,WISH_AT[0],WISH_AT[1]+1);if(p){me.path=p;me.goal='wish';if(!p.length){me.goal=null;gGacha()}}return}
   if(tx===MARKET_AT[0]&&ty===MARKET_AT[1]){const p=bfs(me.x,me.y,MARKET_AT[0],MARKET_AT[1]+1);if(p){me.path=p;me.goal='market';if(!p.length){me.goal=null;openMarket()}}return}
   if(xmasStage()&&tx===HW_STAND[0]&&ty===HW_STAND[1]){const p=bfs(me.x,me.y,HW_STAND[0],HW_STAND[1]+1);if(p){me.path=p;me.goal='xmas';if(!p.length){me.goal=null;xmasOpen()}}return}
+  if(snowSeason()&&!halloween()&&tx===SNOWMAN2[0]&&ty===SNOWMAN2[1]){const p=bfs(me.x,me.y,SNOWMAN2[0],SNOWMAN2[1]+1);if(p){me.path=p;me.goal='snow';if(!p.length){me.goal=null;gSnow()}}return}
   const npc=city.npcs.find(n=>n.x===tx&&n.y===ty);
   if(npc){const talk=BOT_TALK[S.tier];city.bubbles.push({who:npc,txt:['嗨！','今天打卡了嗎？',talk[hash(npc.name+Date.now())%talk.length],'一起去讀書房吧'][Math.floor(Math.random()*4)],until:performance.now()+2500});return}
   const peer=Object.values(city.peers).find(p=>Math.round((p.px-8)/TS)===tx&&Math.round((p.py-8)/TS)===ty);
@@ -2367,6 +2467,7 @@ function cityTick(dt){
     else if(!me.path.length&&me.goal==='hw'){me.goal=null;hwOpen()}
     else if(!me.path.length&&me.goal==='xmas'){me.goal=null;xmasOpen()}
     else if(!me.path.length&&me.goal==='market'){me.goal=null;openMarket()}
+    else if(!me.path.length&&me.goal==='snow'){me.goal=null;gSnow()}
     else if(!me.path.length&&me.goal==='wish'){me.goal=null;gGacha()}
     else if(!me.path.length&&me.goal==='adv'){me.goal=null;renderAdventure()}
     else if(!me.path.length&&me.goal&&me.goal.startsWith('guide:')){const id=me.goal.slice(6);me.goal=null;guideTalk(id)}
@@ -3042,7 +3143,7 @@ function drawXmasPlaza(c,t){
     disc(SX+8,SY+10,5,'#ffffff','#f4ecd8','#c7cfe0');disc(SX+8,SY+3,4,'#ffffff','#f4ecd8','#c7cfe0');
     R('#1a1026',SX+6,SY+2,1,1);R('#1a1026',SX+9,SY+2,1,1);R('#ff8a5c',SX+8,SY+3,3,1);R('#1a1026',SX+7,SY+9,1,1);R('#1a1026',SX+7,SY+11,1,1);
     R(scarf,SX+4,SY+6,9,2);R(scarf,SX+10,SY+7,2,4);
-    if(sign){R('#7a5233',SX+17,SY-1,2,15);R('#5a3d2b',SX+9,SY-11,26,11);R('#f4ecd8',SX+10,SY-10,24,9);R('#ffffff',SX+10,SY-10,24,1);c.font='6px "DotGothic16",sans-serif';c.textAlign='center';c.fillStyle='#d94f4f';c.fillText('段考加油',SX+22,SY-3);
+    if(sign){R('#7a5233',SX+17,SY-1,2,15);R('#5a3d2b',SX+9,SY-11,26,11);R('#f4ecd8',SX+10,SY-10,24,9);R('#ffffff',SX+10,SY-10,24,1);c.font='6px "DotGothic16",sans-serif';c.textAlign='center';c.fillStyle='#d94f4f';c.fillText(xmasStage()===4?'來打雪仗':'段考加油',SX+22,SY-3);
       R('#3a7bd5',SX+4,SY-2,9,1);R('#3a7bd5',SX+5,SY-5,7,3);R('#8fc6f5',SX+5,SY-5,2,1)}
     else{R('#2b2b33',SX+4,SY-2,9,1);R('#2b2b33',SX+5,SY-6,7,4);R('#d94f4f',SX+5,SY-3,7,1)}
     R('#7a5233',SX+1,SY+7,3,1);R('#7a5233',SX,SY+6,1,1);R('#7a5233',SX+13,SY+7,3,1);R('#7a5233',SX+16,SY+6,1,1)};
@@ -3605,6 +3706,10 @@ async function showStarter(){
 /* ---------- 更新介紹：每次更新後第一次打開跳一次「這次更新了什麼」，我的 → 更新紀錄 可以再看 ----------
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
+ {v:'2026-12-04',title:'段考週結束＋聖誕小遊戲「打雪仗」',items:[
+  ['xtree','打雪仗開打！','聖誕小遊戲上線：雪堡後面的對手舉著聖誕單字，選對的雪球丟過去就打中！連中有加分，還會出現戴皇冠的雪球王。遊樂場最上面，或點廣場上舉牌子的雪人。只到 12/31！',()=>gSnow()],
+  ['fire','段考週加成結束','段考辛苦了！3 倍金幣加成到 12/3 結束，好好休息，接下來一起過聖誕節吧。',()=>go('city')],
+ ]},
  {v:'2026-12-01',title:'玩家拍賣場開張',items:[
   ['coin','玩家拍賣場','城市南邊（任務公會旁邊）新開了玩家拍賣場！把用不到的服裝、傢俱、寵物、坐騎、盲盒獎品上架賣給同學，也能買到抽不到的絕版盲盒獎品。',()=>renderAuction('browse')],
   ['capsule','造型要自己收集了','忍者、太空人、小公主這些造型不再一開始就送，要到百貨公司買或在拍賣場跟同學買。已經穿在身上的照樣是你的。',()=>renderShop('wear','city')],
@@ -3920,9 +4025,12 @@ const cloud={
 };
 
 /* ---------- 登入 ---------- */
+/* 分享連結 ?play=snowball：登入後直接開那個小遊戲（目前只有打雪仗） */
+function playLink(){let p='';try{p=sessionStorage.getItem('wordden.play')||'';sessionStorage.removeItem('wordden.play')}catch(e){}
+  if(p==='snowball'&&!S.timer&&snowSeason()&&!fainted()){go('games');gSnow()}}
 async function boot(){
   if(S.tier&&!(await loadBank(S.tier))){bankError();return}
-  if(!ONLINE){if(S.tier&&S.name){restoreTimer();go(S.timer?'room':'city');await fixGrade();Promise.all([loadAnn(),loadQuests()]).then(()=>dailyGreet())}else renderOnboard();return}
+  if(!ONLINE){if(S.tier&&S.name){restoreTimer();go(S.timer?'room':'city');await fixGrade();playLink();Promise.all([loadAnn(),loadQuests()]).then(()=>dailyGreet())}else renderOnboard();return}
   $('#nav').hidden=true;
   $('#view').innerHTML='<p class="small" style="text-align:center;margin-top:40%">連線中…</p>';
   const {data}=await sb.auth.getSession();
@@ -3938,7 +4046,7 @@ async function boot(){
   joinRoom();listenDM();flushFocus(true);
   TEACHER=(await cloud.run(()=>sb.rpc('is_teacher')))===true;
   if(TEACHER){const tm=await cloud.run(()=>sb.rpc('teacher_me'));if(tm){if(tm.title)TTITLE=tm.title;TNAME=tm.name||''}}
-  if(S.tier&&S.name){restoreTimer();go(S.timer?'room':'city');await fixGrade();Promise.all([loadAnn(),loadQuests()]).then(()=>dailyGreet()).then(()=>{setTimeout(checkInvites,1500);setTimeout(checkAwards,2500);setTimeout(checkSuggest,3500);setTimeout(checkClassLink,4500)})}else renderOnboard();
+  if(S.tier&&S.name){restoreTimer();go(S.timer?'room':'city');await fixGrade();playLink();Promise.all([loadAnn(),loadQuests()]).then(()=>dailyGreet()).then(()=>{setTimeout(checkInvites,1500);setTimeout(checkAwards,2500);setTimeout(checkSuggest,3500);setTimeout(checkClassLink,4500)})}else renderOnboard();
 }
 /* 舊玩家還沒有年級：進來先選一次（國小直接放國小） */
 async function fixGrade(){
