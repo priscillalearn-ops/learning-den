@@ -3622,7 +3622,7 @@ const TOUR_FULL=[
 /* 依年級推薦一個範圍（找名字有對到的組合包），回傳 scope 下拉選單的值 */
 function recommendScope(){
   const src=SRCS[S.tier];if(!src)return '';
-  const key={國一:['國一'],國二:['國二'],國三:['國三','會考'],高一:['高一第二次段考','高一'],高二:['高二第二次段考','高二'],高三:['高三','學測總複習'],大學:['多益']}[S.grade]||[];
+  const key={國一:['國一'],國二:['國二'],國三:['國三','會考'],高一:['高一第三次段考','高一'],高二:['高二第三次段考','高二'],高三:['高三','學測總複習'],大學:['多益']}[S.grade]||[];
   for(const k of key){const i=src.P.findIndex(p=>p.name.includes(k));if(i>=0)return 'p'+i}
   return '';
 }
@@ -3768,6 +3768,11 @@ async function showStarter(){
 /* ---------- 更新介紹：每次更新後第一次打開跳一次「這次更新了什麼」，我的 → 更新紀錄 可以再看 ----------
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
+ {v:'2026-12-07b',title:'第三次段考題庫上線＋城市雪仗',items:[
+  ['book','高一 龍騰 B1 L7–L9','高一第三次段考範圍上線：三課的單字、文法、綜合測驗、文意選填，再加三回模擬試題，共 560 多題。高一的同學到「更改範圍」選「龍騰高一第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],
+  ['book','高二 龍騰 B3 L7–L9','高二第三次段考範圍上線：講義＋週作業本，共 390 多題。高二的同學到「更改範圍」選「龍騰高二第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],
+  ['xtree','城市雪仗','12 月城市左上角多了「❄ 雪球」：打開後點附近的同學或 NPC，答對聖誕單字雪球就飛過去打中！打中一次 1 金幣。被同學丟了？點他丟回去！',()=>{go('city');setTimeout(()=>{if(city&&!city.snow)snowToggle()},300)}],
+ ]},
  {v:'2026-12-07',title:'在城市裡打雪仗',items:[
   ['xtree','城市雪仗','12 月城市左上角多了「❄ 雪球」：打開後點附近的同學或 NPC，答對聖誕單字雪球就飛過去打中！打中一次 1 金幣。被同學丟了？點他丟回去！',()=>{go('city');setTimeout(()=>{if(city&&!city.snow)snowToggle()},300)}],
  ]},
