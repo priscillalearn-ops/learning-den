@@ -26,6 +26,9 @@ for (const f of ['privacy.html', 'about.html', 'manifest.webmanifest', 'sw.js', 
 fs.cpSync(path.join(__dirname, '../icons'), path.join(out, 'icons'), { recursive: true });
 fs.cpSync(path.join(__dirname, '../banks'), path.join(out, 'banks'), { recursive: true });
 fs.cpSync(path.join(__dirname, '../screenshots'), path.join(out, 'screenshots'), { recursive: true });
+// 多益聽力音檔（tools/toeic-audio.py 產生）；先清掉 docs 裡的舊檔，腳本改了不會留下沒用的音檔
+fs.rmSync(path.join(out, 'audio'), { recursive: true, force: true });
+fs.cpSync(path.join(__dirname, '../audio'), path.join(out, 'audio'), { recursive: true });
 // 每日打卡提醒：給 iPhone／其他行事曆用的 .ics（每天重複，時間到跳通知）
 const SITE = 'https://priscillalearn-ops.github.io/learning-den/';
 fs.mkdirSync(path.join(out, 'reminders'), { recursive: true });

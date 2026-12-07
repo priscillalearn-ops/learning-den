@@ -262,21 +262,57 @@ const SPR={
 function sprite(name,z){const m=SPR[name]||SPR.bento;return `<svg width="${8*z}" height="${8*z}" viewBox="-.5 -.5 9 9" shape-rendering="crispEdges" style="display:block" aria-hidden="true">${fineRects(m,0,0,PAL,['kid','teen','sage','master','granny'].includes(name))}</svg>`}
 /* 看圖題的圖：每個出題的地方都要放，不然只剩 What is this? */
 const qPic=(q,z=6)=>(q&&q.say?sayBtn(q):'')+(q&&q.pic?`<div style="display:flex;justify-content:center"><span data-s="${q.pic}" data-z="${z}"></span></div>`:'');
-/* 聽力題（多益 Part 2～4）：題目附 q.say 腳本，用手機內建英文朗讀念出來。
-   腳本一行一句，「W:」「M:」開頭代表女生、男生，換人時換聲音（找不到兩種聲音就改音調）。 */
+/* 聽力題（多益 Part 2～4）：題目附 q.say 腳本。
+   先播預先做好的自然語音 audio/toeic/<指紋>.mp3（tools/toeic-audio.py 產生，Kokoro 開源語音，美英口音、男女分開）；
+   沒有音檔或離線抓不到，才退回手機內建朗讀（會挑最自然的英文聲音）。
+   腳本一行一句，「W:」「M:」開頭代表女生、男生。 */
 const sayBtn=q=>`<button class="btn gold" type="button" style="align-self:center" onclick="sayScript(QID['${q.id}'].say)">🔊 播放音檔（可以重播）</button>`;
+/* 腳本指紋：FNV-1a 32 位元，和 tools/toeic-audio.py 的 say_key() 一樣 */
+function sayKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+const sayAudio={el:null,n:0};
+function sayStop(){sayAudio.n++;try{if(sayAudio.el){sayAudio.el.pause();sayAudio.el=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function sayScript(text){
+  sayStop();const n=sayAudio.n;text=String(text||'');
+  /* Artifact 版沒有 audio 資料夾，直接抓網站上的 */
+  const base=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname)?'':SITE;
+  let fell=false;const fall=()=>{if(fell||n!==sayAudio.n)return;fell=true;sayAudio.el=null;saySynth(text)};
+  /* iPhone 要在按下去的當下就 play()，所以直接給網址，不先 fetch */
+  try{
+    const a=new Audio(base+'audio/toeic/'+sayKey(text)+'.mp3');sayAudio.el=a;a.onerror=fall;
+    const p=a.play();if(p)p.catch(e=>{if(n!==sayAudio.n)return;if(e&&e.name==='NotAllowedError')toast('請再按一次播放');else fall()});
+  }catch(e){fall()}
+}
+/* 內建朗讀：優先挑雲端／神經網路的自然聲音（Google、Microsoft Natural／Online、Apple 進階／增強），避開機器人聲（Fred、eSpeak 等） */
+function voiceScore(v){const n=v.name;let s=0;
+  if(/natural|neural|online|premium|enhanced|siri/i.test(n))s+=50;
+  if(/^google/i.test(n))s+=30;
+  if(/samantha|ava|allison|susan|zoe|evan|nathan|tom|aaron|nicky|jenny|aria|guy|ryan|sonia|libby|emma|brian|andrew|daniel|karen/i.test(n))s+=10;
+  if(/fred|albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|good news|jester|organ|superstar|trinoids|whisper|zarvox|junior|ralph|kathy|espeak|eloquence|grandma|grandpa|rocko|shelley|reed|sandy|flo/i.test(n))s-=100;
+  if(/en[-_]US/i.test(v.lang))s+=5;else if(/en[-_](GB|AU|CA|IE)/i.test(v.lang))s+=3;
+  if(v.localService===false)s+=5;return s}
+function voiceGender(v){const n=v.name.toLowerCase();
+  if(/female|woman|samantha|ava|allison|susan|zoe|nicky|jenny|aria|sonia|libby|emma|karen|moira|tessa|zira|victoria|serena|kate|google us english|google uk english female/.test(n))return'F';
+  if(/\bmale|man\b|evan|nathan|tom|aaron|guy|ryan|brian|andrew|daniel|alex|david|mark|oliver|arthur|google uk english male/.test(n))return'M';return''}
+function bestVoices(){
+  const en=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const fem=en.find(v=>voiceGender(v)==='F')||en[0];
+  const male=en.find(v=>v!==fem&&voiceGender(v)==='M')||null;
+  return{fem,male,any:en[0]};
+}
+function withVoices(fn){const ss=speechSynthesis;if(ss.getVoices().length)return fn();let done=false;const go=()=>{if(!done){done=true;fn()}};ss.addEventListener('voiceschanged',go,{once:true});setTimeout(go,600)}
+function saySynth(text){
   try{
     const ss=speechSynthesis;ss.cancel();
-    const en=ss.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-    const fem=en.find(v=>/female|samantha|victoria|karen|moira|tessa|zira|aria|jenny|google us english/i.test(v.name))||en[0];
-    const male=en.find(v=>v!==fem&&/male|daniel|alex|fred|david|guy|google uk english male/i.test(v.name))||en.find(v=>v!==fem);
-    String(text).split('\n').forEach(line=>{
-      const m=/^\s*([WM]):\s*(.*)$/.exec(line),who=m?m[1]:'',t=(m?m[2]:line).trim();if(!t)return;
-      const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;
-      const v=who==='M'?male:fem;if(v)u.voice=v;
-      if(who==='M'&&!male)u.pitch=.7;else if(who==='W')u.pitch=1.1;
-      ss.speak(u);
+    withVoices(()=>{
+      const{fem,male}=bestVoices();
+      String(text).split('\n').forEach(line=>{
+        const m=/^\s*([WM]):\s*(.*)$/.exec(line),who=m?m[1]:'',t=(m?m[2]:line).trim();if(!t)return;
+        const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;
+        const v=who==='M'?(male||fem):fem;if(v){u.voice=v;u.lang=v.lang}
+        /* 找不到男生聲音時只微調音調，壓太低會很像機器人 */
+        if(who==='M'&&!male)u.pitch=.85;
+        ss.speak(u);
+      });
     });
   }catch(e){toast('這個瀏覽器不支援發音')}
 }
@@ -451,7 +487,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);paintSprites(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove()});return m}
 function clean(s){let o=s;BAD.forEach(w=>{o=o.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'＊'.repeat(w.length>3?3:w.length))});return o}
-function speak(w){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('這個瀏覽器不支援發音')}}
+function speak(w){try{sayStop();withVoices(()=>{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;const v=bestVoices().any;if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)})}catch(e){toast('這個瀏覽器不支援發音')}}
 
 /* ---------- 商店：房間佈置與服裝 ----------
    SHOP 是商品目錄；價格也會由 tools/shop-sql.js 產生到 schema.sql（資料庫以那邊為準）。
@@ -4657,7 +4693,7 @@ function mockTick(){
   mockTick.t=setInterval(()=>{
     if(!mk||mk.done){clearInterval(mockTick.t);return}
     const left=mk.end-Date.now();
-    if(left<=0){clearInterval(mockTick.t);try{speechSynthesis.cancel()}catch(e){}toast('時間到，自動交卷');mockSubmit();return}
+    if(left<=0){clearInterval(mockTick.t);sayStop();toast('時間到，自動交卷');mockSubmit();return}
     const e=$('#mktime');if(e){e.textContent=mockClock(left);e.style.color=left<60e3?'var(--coral)':''}
   },500);
 }
@@ -4690,7 +4726,7 @@ function mockAsk(){
   m.querySelector('#mkyes').onclick=()=>{m.remove();mockSubmit()};
 }
 function mockSubmit(){
-  if(!mk||mk.done)return;mk.done=true;clearInterval(mockTick.t);try{speechSynthesis.cancel()}catch(e){}
+  if(!mk||mk.done)return;mk.done=true;clearInterval(mockTick.t);sayStop();
   document.querySelectorAll('.modal').forEach(x=>x.remove());
   const it=mk.items,sec=s=>it.filter(x=>x.sec===s),ok=l=>l.filter(x=>x.c===x.q.a).length;
   const Ls=sec('L'),Rs=sec('R'),L=mockScale(100*ok(Ls)/Ls.length,MOCK_L),R=mockScale(100*ok(Rs)/Rs.length,MOCK_R),tot=L+R;
