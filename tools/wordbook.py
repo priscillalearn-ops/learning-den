@@ -53,7 +53,7 @@ def from_question(r):
     # 挖空的英文句子 → 例句
     if re.search(r'_{2,}', q) and len(re.findall(r'[A-Za-z]+', q)) >= 5 and ans:
         s = re.sub(r'^【[^】]*】\s*', '', q)
-        s = re.sub(r'_{2,}', ans, s, count=1)
+        s = re.sub(r'_{2,}(?:\s*\([A-Za-z]+\))?', ans, s, count=1)  # 詞類變化的提示字 ____ (apply) 一起換掉
         if len(s) <= 170 and '_' not in s:
             sent = s.strip()
         en = en or ans
@@ -147,7 +147,7 @@ def main():
         {'name': '龍騰', 'books': [
             book('LT-B1', '龍騰 B1（高一上）', [i for i in ids if re.fullmatch(r'B1L\d', i)]),
             book('LT-B3', '龍騰 B3（高二上）', [i for i in ids if re.fullmatch(r'B3L\d', i)]),
-            book('LT-EX', '龍騰 段考複習題本', ['B3EXAM1', 'B5EXAM1'], split=25)]},
+            book('LT-EX', '龍騰 段考複習題本', ['B1EXAM3', 'B3EXAM1', 'B5EXAM1'], split=25)]},
         {'name': '三民乙版', 'books': [
             book('SM-B1', '三民乙版 B1（高一上）', [i for i in ids if re.fullmatch(r'SM1U\d', i)])]},
         {'name': '學測', 'books': [
