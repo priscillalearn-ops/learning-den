@@ -2051,6 +2051,7 @@ function renderCity(){
      <canvas id="ccv" width="${VW*TS*CSC}" height="${VH*TS*CSC}" style="width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer" aria-label="魔法城市地圖，點地面走路，點建築走進去"></canvas>
      <button class="chip" id="cmap" style="position:absolute;right:6px;top:6px;padding:4px 10px;font-size:12px;background:rgba(15,10,26,.8);color:var(--gold)">全圖</button>
      <button class="chip" id="chs" style="position:absolute;left:6px;top:6px;padding:4px 10px;font-size:12px;background:rgba(15,10,26,.8);color:var(--mint)">躲貓貓</button>
+     <button class="chip" id="csnow" hidden style="position:absolute;left:6px;top:32px;padding:4px 10px;font-size:12px;background:rgba(15,10,26,.8);color:#8fc6f5">❄ 雪球</button>
      <div id="hsbar" style="position:absolute;left:6px;right:6px;bottom:6px"></div>
    </div>
    ${reactBar()}
@@ -2060,7 +2061,7 @@ function renderCity(){
   $('#ctasks').onclick=()=>renderQuests();loadAnn();loadQuests();
   const cv=$('#ccv');
   cv.onclick=e=>{const r=cv.getBoundingClientRect(),[cx,cy]=cityCam(),tx=Math.floor(((e.clientX-r.left)/r.width*VW*TS+cx)/TS),ty=Math.floor(((e.clientY-r.top)/r.height*VH*TS+cy)/TS);cityTap(tx,ty)};
-  $('#cmap').onclick=openCityMap;bindReacts();$('#chs').onclick=()=>hsStart();hsBar();
+  $('#cmap').onclick=openCityMap;bindReacts();$('#chs').onclick=()=>hsStart();hsBar();$('#csnow').onclick=snowToggle;snowBtn();
   loadVisitor();
   if($('#nbcard'))$('#nbcard').onclick=openNewbie;
   if(!renderCity.nbLoading){renderCity.nbLoading=1;loadNewbie().then(st=>{renderCity.nbLoading=0;const had=!!$('#nbcard');if(curTab==='city'&&(!!st)!==had)renderCity();else if(st&&$('#nbcard'))$('#nbcard').outerHTML=newbieCard(),$('#nbcard').onclick=openNewbie,paintSprites($('#nbcard'))})}
@@ -2294,6 +2295,78 @@ function gSnow(){
   }
   const hudEl=$('#snhud');hud();setTimeout(next,400);
 }
+/* ---------- 城市雪仗（12 月，2026-12-07 新增） ----------
+   城市左上角按「❄ 雪球」打開雪球模式，再點附近（7 格內）的同學或 NPC：先答一題聖誕單字，答對雪球就飛過去打中。
+   打中一次 1 金幣，跟「打雪仗」小遊戲共用每天 40 的上限（線上版走 claim_game 'snowball'，不用新資料表）。
+   線上版用城市即時頻道 broadcast 'snow' 傳「誰丟誰」，城裡每個人都看得到雪球飛過去；被丟的人會收到通知，點對方就能丟回去。
+   NPC 被打中有時候會丟回來（只是動畫，不扣東西）。 */
+const SNOW_RANGE=7;let snowBusy=false,snowLast=0;
+const snowOn=()=>!!(city&&city.snow&&snowSeason()&&!halloween()&&!(HS&&HS.phase!=='lobby')&&!city.hw);
+function snowToggle(){
+  if(!snowSeason()){toast('城市雪仗只在 12 月開放');return}
+  if(HS&&HS.phase!=='lobby'){toast('躲貓貓中，先玩完再丟雪球');return}
+  city.snow=!city.snow;city.snowHits=city.snowHits||0;snowBtn();
+  toast(city.snow?'雪球模式：點附近的同學或 NPC 丟雪球！':'收起雪球了');
+}
+function snowBtn(){const b=$('#csnow');if(!b)return;b.hidden=!snowSeason()||halloween();
+  b.textContent=city&&city.snow?`❄ 雪球中・打中 ${city.snowHits||0}`:'❄ 雪球';b.style.background=city&&city.snow?'rgba(159,225,203,.92)':'rgba(15,10,26,.8)';b.style.color=city&&city.snow?'var(--night)':'#8fc6f5'}
+/* 點到的格子（含旁邊一格）找丟雪球的目標 */
+function snowTarget(tx,ty){
+  const near=(x,y)=>Math.abs(x-tx)<=1&&Math.abs(y-ty)<=1,me=city.me;
+  const cand=[...Object.values(city.peers).map(p=>({who:p,uid:p.uid,name:p.name,x:Math.round((p.px-8)/TS),y:Math.round((p.py-8)/TS)})),
+    ...city.npcs.map(n=>({who:n,npc:true,name:n.name,x:n.x,y:n.y}))].filter(o=>near(o.x,o.y));
+  cand.sort((a,b)=>Math.abs(a.x-tx)+Math.abs(a.y-ty)-Math.abs(b.x-tx)-Math.abs(b.y-ty));
+  const o=cand[0];if(!o)return null;
+  if(Math.abs(o.x-me.x)+Math.abs(o.y-me.y)>SNOW_RANGE){toast(`${o.name} 太遠了，走近一點再丟`);return 'far'}
+  return o;
+}
+function snowThrow(o){
+  if(snowBusy)return;if(Date.now()-snowLast<1500){toast('雪球還在捏…');return}snowBusy=true;
+  const lv={kid:[1],teen:[1,2],sage:[2,3]}[S.tier]||[1,2],pool=XMAS_WORDS.filter(w=>lv.includes(w[2])),w=pick(pool),en=Math.random()<.5;
+  const opts=[w,...pool.filter(x=>x!==w).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  const m=modal(`<p class="lbl" style="margin:0">❄ 丟雪球給 ${esc(o.name)}：答對才丟得中！</p>
+    <div class="qtext">${en?`「${esc(w[0])}」是什麼意思？`:`「${esc(w[1])}」的英文是？`}</div>
+    ${opts.map((x,k)=>`<button class="btn opt" data-cs="${k}" style="padding:7px 10px">${'ABCD'[k]}. ${esc(en?x[1]:x[0])}</button>`).join('')}
+    <button class="btn ghost" data-close>不丟了</button>`);
+  const close=()=>{snowBusy=false;snowLast=Date.now()};
+  m.querySelector('[data-close]').addEventListener('click',close);
+  m.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{
+    const ok=opts[+b.dataset.cs]===w;speak(w[0]);m.remove();close();
+    if(!city||curTab!=='city')return;
+    snowBall(city.me,o.who,ok);
+    if(ONLINE&&cityChan)cityChan.send({type:'broadcast',event:'snow',payload:{from:ME,name:S.name,to:o.uid||null,npc:o.npc?o.name:null,hit:ok}});
+    if(!ok){gsfx('bad');toast(`沒丟中！正確是 ${w[0]}（${w[1]}）`);return}
+    gsfx('hit');city.snowHits=(city.snowHits||0)+1;snowBtn();
+    const r=await snowCoin();setTimeout(()=>toast(r?`打中 ${o.name}！+${r} 金幣`:`打中 ${o.name}！（今天的雪仗金幣領滿了）`),450);
+    if(o.npc&&Math.random()<.5)setTimeout(()=>{if(curTab==='city'&&city&&city.npcs.includes(o.who)){snowBall(o.who,city.me,true);setTimeout(()=>toast(`${o.name} 丟回來了！`),450)}},1400+Math.random()*1200);
+  });
+}
+/* 打中一次 1 金幣，跟打雪仗共用每天 40（不算進「玩了幾場小遊戲」） */
+async function snowCoin(){
+  did('game');const g=gday();let r;
+  if(ONLINE){const res=await cloud.rpc('claim_game',{p_game:'snowball',p_score:1,p_level:1});if(!res)return 0;r=res.reward;syncWallet(res.wallet)}
+  else{r=Math.max(0,Math.min(1,GAME_CAP-g.snowball));S.tx=(S.tx||0)+r}
+  g.snowball+=r;save();return r;
+}
+function snowBall(from,to,hit){if(!city||!from||!to)return;(city.balls=city.balls||[]).push({from,to,hit,t0:performance.now(),x0:from.px,y0:from.py-10})}
+function snowRecv(p){
+  if(!p||!city||curTab!=='city'||p.from===ME||isBlocked(p.from))return;
+  const from=city.peers[p.from],to=p.to===ME?city.me:p.to?city.peers[p.to]:p.npc?city.npcs.find(n=>n.name===p.npc):null;
+  if(!from||!to)return;snowBall(from,to,!!p.hit);
+  if(p.to===ME&&p.hit){setTimeout(()=>{gsfx('hurt');gbuzz(40);toast(`${p.name||'同學'} 用雪球丟你！${city.snow?'點他丟回去':'按「❄ 雪球」丟回去'}`)},450)}
+}
+function snowDraw(c,now){
+  if(!city.balls||!city.balls.length)return;
+  city.balls=city.balls.filter(b=>{const k=(now-b.t0)/450;
+    const tx=b.hit?b.to.px:(b.x0+b.to.px)/2,ty=b.hit?b.to.py-10:(b.y0+b.to.py)/2;
+    if(k<1){const x=b.x0+(tx-b.x0)*k,y=b.y0+(ty-b.y0)*k-Math.sin(Math.PI*k)*18;
+      c.fillStyle='rgba(0,0,0,.18)';c.fillRect(Math.round(x-1),Math.round(b.y0+(ty-b.y0)*k+12),3,1);
+      c.fillStyle='#9fb4d6';c.fillRect(Math.round(x-2),Math.round(y-2),5,5);c.fillStyle='#fff';c.fillRect(Math.round(x-2),Math.round(y-2),4,4);return true}
+    if(k<2.2){const a=1-(k-1)/1.2,r=2+(k-1)*5;c.save();c.globalAlpha=Math.max(0,a);c.fillStyle='#fff';
+      [[0,0],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].forEach(([dx,dy],i)=>c.fillRect(Math.round(tx+dx*r)-1,Math.round(ty+dy*r)-1,i?2:3,i?2:3));
+      if(b.hit){c.font='7px "DotGothic16",sans-serif';c.textAlign='center';c.fillStyle='#8fc6f5';c.fillText('啪！',tx,ty-8-(k-1)*6)}c.restore();return true}
+    return false});
+}
 /* ---------- 聖誕節預告（11/8～11/30）／聖誕節（12 月）：點廣場的聖誕樹 ----------
    預告只露一點點：限定商品用剪影、活動名稱打問號，12/1 再揭曉。 */
 function xmasOpen(){
@@ -2419,6 +2492,7 @@ function cityTap(tx,ty){
   const me=city.me;
   if(HS&&HS.phase==='hide'&&HS.seeker===ME){toast('你是鬼，先閉上眼睛數數！');return}
   if(HS&&HS.phase!=='lobby'){const p=bfs(me.x,me.y,tx,ty);if(p){me.path=p;me.goal=null}return}
+  if(snowOn()){const o=snowTarget(tx,ty);if(o){if(o!=='far')snowThrow(o);return}}
   if(!city.hw&&visitorCache&&tx===VISITOR_AT[0]&&ty===VISITOR_AT[1]){const p=bfs(me.x,me.y,VISITOR_AT[0],VISITOR_AT[1]+1);if(p){me.path=p;me.goal='visitor';if(!p.length){me.goal=null;openVisitor()}}return}
   if(!city.hw&&((CITY[ty]&&CITY[ty][tx]==='w')||(tx===27&&ty===16))){let best=null;
     for(let r=0;r<=3&&!best;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=tx+dx,y=ty+dy;
@@ -3211,7 +3285,7 @@ function cityDraw(){
   if(xs>=3){c.fillStyle='rgba(244,236,216,.85)';for(let i=0;i<46;i++){const sx=camX+((i*53+t*(8+i%4*3)+Math.sin(t+i)*6)%(VW*TS)+VW*TS)%(VW*TS),sy=camY+(i*97+t*(14+i%3*6))%(VH*TS);c.fillRect(Math.round(sx),Math.round(sy),i%5?1:2,i%5?1:2)}}
   c.font='7px "DotGothic16", sans-serif';
   if(city.hw){const h=city.hw;c.save();c.setTransform(CSC,0,0,CSC,0,0);const left=Math.max(0,Math.ceil((h.end-performance.now())/1000));c.fillStyle='rgba(15,10,26,.82)';c.fillRect(4,4,118,14);c.fillStyle='#ffd166';c.font='9px "DotGothic16",sans-serif';c.textAlign='left';c.fillText(`糖果 ${h.got}・剩 ${left} 秒・還有 ${h.candies.length} 顆`,8,14);c.restore();c.font='7px "DotGothic16", sans-serif'}
-  drawVisitor(c,t);hsDraw(c,t);c.font='7px "DotGothic16", sans-serif';
+  drawVisitor(c,t);hsDraw(c,t);snowDraw(c,performance.now());c.font='7px "DotGothic16", sans-serif';
   city.bubbles.forEach(b=>{if(b.emo){const k=Math.min(1,1-(b.until-performance.now())/2200);c.save();c.globalAlpha=k>.8?(1-k)*5:1;c.font='13px sans-serif';c.textAlign='center';c.fillText(b.txt,b.who.px,b.who.py-24-k*10);c.restore();return}
     const w=c.measureText(b.txt).width+8,X=b.who.px-w/2,Y=b.who.py-34;c.fillStyle='#f4ecd8';c.fillRect(X,Y,w,12);c.fillStyle='#1a1026';c.textAlign='center';c.fillText(b.txt,b.who.px,Y+9)});
 }
@@ -3248,6 +3322,7 @@ function joinCity(){
   });
   listenSocial(cityChan);
   cityChan.on('broadcast',{event:'hs'},({payload})=>hsMsg(payload));
+  cityChan.on('broadcast',{event:'snow'},({payload})=>snowRecv(payload));
   cityChan.subscribe(st=>{if(st==='SUBSCRIBED')cityTrack()});
 }
 function cityTrack(){if(cityChan&&city)cityChan.track({name:S.name,tier:S.tier,outfit:myLook().outfit,pet:myLook().room.pet,x:Math.round(city.me.px),y:Math.round(city.me.py)})}
@@ -3693,6 +3768,9 @@ async function showStarter(){
 /* ---------- 更新介紹：每次更新後第一次打開跳一次「這次更新了什麼」，我的 → 更新紀錄 可以再看 ----------
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
+ {v:'2026-12-07',title:'在城市裡打雪仗',items:[
+  ['xtree','城市雪仗','12 月城市左上角多了「❄ 雪球」：打開後點附近的同學或 NPC，答對聖誕單字雪球就飛過去打中！打中一次 1 金幣。被同學丟了？點他丟回去！',()=>{go('city');setTimeout(()=>{if(city&&!city.snow)snowToggle()},300)}],
+ ]},
  {v:'2026-12-04',title:'段考週結束＋聖誕小遊戲「打雪仗」',items:[
   ['xtree','打雪仗開打！','聖誕小遊戲上線：雪堡後面的對手舉著聖誕單字，選對的雪球丟過去就打中！連中有加分，還會出現戴皇冠的雪球王。遊樂場最上面，或點廣場上舉牌子的雪人。只到 12/31！',()=>gSnow()],
   ['fire','段考週加成結束','段考辛苦了！3 倍金幣加成到 12/3 結束，好好休息，接下來一起過聖誕節吧。',()=>go('city')],
