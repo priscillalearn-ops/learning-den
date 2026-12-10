@@ -1,8 +1,10 @@
-# 把第三次段考的題本／講義／週作業本（Word 檔）轉成題庫單元，加進 banks/sage.json。
+# 把第三次段考的題本／講義／週作業本（Word 檔或 PDF）轉成題庫單元，加進 banks/sage.json。
 #   b1（高一）：高一英文第三次段考複習題本 L7–L9 → B1L7／B1L8／B1L9＋模擬試題三回 B1EXAM3
 #   b3（高二）：高二英文第三次段考講義（教師版）＋週作業本 L7–L9 → B3L7／B3L8／B3L9
-# 用法：python3 tools/import-exam3.py b1|b3 [Word 檔資料夾，預設 ~/Downloads]
-# 讀哪些檔案寫在下面的 SETS；Mac 用 textutil 轉文字，其他系統用 python-docx。
+#   sm1（高一三民乙版，PDF）：期末考複習題本＋週作業本＋講義學生版 U7–U8、R2–R3
+#        → SM1U7／SM1U8／SM1R23＋模擬試題三回與週作業總複習 SM1EXAM3；講義的單字表另外出成中選英
+# 用法：python3 tools/import-exam3.py b1|b3|sm1 [檔案資料夾，預設 ~/Downloads]
+# 讀哪些檔案寫在下面的 SETS；Word 檔 Mac 用 textutil 轉文字，其他系統用 python-docx；PDF 用 pdftotext -layout。
 # 收：詞彙選擇、中選英、英選中、文法選擇（原題四選一）；文意字彙、詞類變化改成四選一；
 #     綜合測驗、文意選填取出題目那一句（其他空格填好答案）。
 # 不收：閱讀測驗、篇章結構、混合題、翻譯、句型練習（要看整篇或要自己寫）。
@@ -41,12 +43,69 @@ SETS = {
    ('B3L9', '龍騰', '龍騰 B3 L9　Mazu Mania: A Great Pilgrimage That Unifies the People', 'B3 L9', '否定副詞倒裝 Never/Seldom/Hardly...、It is no exaggeration to say that...'),
   ],
   'presets': [('龍騰高二第三次段考（L7–L9）', ['B3L7', 'B3L8', 'B3L9'], '龍騰高二第二次段考（L4–L6）')],
-  'after': {'B3L7': 'B3L6', 'B3L8': 'B3L7', 'B3L9': 'B3L8'}}}
+  'after': {'B3L7': 'B3L6', 'B3L8': 'B3L7', 'B3L9': 'B3L8'}},
+ 'sm1': {
+  'grade': '高一',
+  'docs': [('高一英文三民期末考複習題本_U7-U8_R2-R3.pdf',
+            {'U7': 'SM1U7', 'U8': 'SM1U8', 'R23': 'SM1R23', 'M1': 'SM1EXAM3', 'M2': 'SM1EXAM3', 'M3': 'SM1EXAM3'}, 'sm'),
+           ('高一英文三民期末考_週作業本_U7-U8_R2-R3.pdf',
+            {'W1': 'SM1U7', 'W2': 'SM1U7', 'W3': 'SM1U8', 'W4': 'SM1U8', 'W5': 'SM1R23', 'W6': 'SM1EXAM3'}, 'sm'),
+           ('高一英文三民期末考講義_U7-U8_R2-R3_學生版.pdf',
+            {'U7': 'SM1U7', 'U8': 'SM1U8', 'R2': 'SM1R23', 'R3': 'SM1R23'}, 'sm')],
+  'wordlist': ('高一英文三民期末考講義_U7-U8_R2-R3_學生版.pdf', {'U7': 'SM1U7', 'U8': 'SM1U8', 'R2': 'SM1R23', 'R3': 'SM1R23'}),
+  'units': [
+   ('SM1U7', '三民乙版', '三民乙版 B1 U7　A Christmas Carol', 'B1 U7', '過去完成式 had + p.p.、be about to VR... when、urge + O + to VR、Instead'),
+   ('SM1U8', '三民乙版', '三民乙版 B1 U8　Brew a Better Life for Coffee Farmers', 'B1 U8', '比較級（much/far + 比較級）、By + V-ing、in the long run／to date'),
+   ('SM1R23', '三民乙版', '三民乙版 B1 Review 2–3　The Chinese Marie Curie／Our Green Actions', 'B1 R2–3', 'not always 部分否定、現在完成（進行）式、regardless of'),
+   ('SM1EXAM3', '三民乙版', '三民乙版 B1 期末考模擬試題（U7–U8、R2–R3，三回＋總複習）', '三民高一期末模擬', 'U7–U8、R2–R3 綜合'),
+  ],
+  'presets': [('三民乙版高一第三次段考（U7–U8、R2–R3）', ['SM1U7', 'SM1U8', 'SM1R23', 'SM1EXAM3'], '三民乙版 B1 U4–U6（第二次段考）')],
+  'after': {'SM1U7': 'SM1U6', 'SM1U8': 'SM1U7', 'SM1R23': 'SM1U8', 'SM1EXAM3': 'SM1R23'}}}
 CFG = SETS[SET]
 
 # ---------- 讀 Word ----------
+ROMAN_RE = r'(?:VIII|VII|VI|IV|IX|III|II|I|V|X)'
+SEC_HEAD = re.compile(r'^((?:[一二三四五六七八九十]+、|' + ROMAN_RE + r'\.\s+)[^\d(（]*(?:[（(][^）)]*[一-鿿][^）)]*[）)])?)\s*(.*)$')
+
+def norm_pdf(txt):
+    """pdftotext -layout 的文字整理成跟 Word 轉出來差不多：去頁首頁碼、中文字間的空白，
+    解答區每個大題併成一行（PDF 的答案會跨行斷開）"""
+    out = []
+    for l in txt.replace('\f', '\n').split('\n'):
+        if re.fullmatch(r'\s*(Priscilla|\d+)\s*', l): continue
+        l = re.sub(r'\s*發下日期.*$', '', l)
+        l = re.sub(r'(?<=[一-鿿、（）])[ ]+(?=[一-鿿、（）])', '', l)
+        l = re.sub(r'文法選擇\s*[（(]([^）)]*)[）)]',  # 同一課有兩個「文法選擇」大題；配分說明拿掉
+                   lambda m: '文法選擇' + ('' if '分' in m.group(1) else '・' + re.sub(r'[\d\s]', '', m.group(1))), l)
+        if out and re.search(r'\([A-J]\)$', out[-1]) and l.strip():  # 選項代號和選項被斷在兩行
+            out[-1] += ' ' + l.strip(); continue
+        out.append(l.rstrip())
+    cut = max(i for i, l in enumerate(out) if l.strip() in ('解答', '解答（簡答）'))
+    ans, buf = [], None
+    def flush():
+        if buf is not None:
+            j = ' '.join(buf)
+            j = re.sub(r'(?<=\S)\s+\d+\.\s*(?=\(1\)|①)', ' ／', j)  # 多篇綜合測驗／文意選填：1. (1)C … 2. (1)D
+            ans.append(re.sub(r'\(s\)', '', j))
+    for l in out[cut + 1:]:
+        s_ = l.strip()
+        if not s_: continue
+        if unit_key(s_):
+            flush(); buf = None; ans.append(s_); continue
+        if re.match(r'^(Grammar|Practice|VOC Practice)', s_):
+            flush(); buf = None; ans.append('十、其他'); continue
+        m = SEC_HEAD.match(s_)
+        if m and sec_name(m.group(1)):
+            flush(); ans.append(m.group(1)); buf = [m.group(2)] if m.group(2) else []; continue
+        if buf is not None: buf.append(s_)
+    flush()
+    return '\n'.join(out[:cut + 1] + ans)
+
 def text_of(name):
     p = os.path.join(SRC, name)
+    if name.endswith('.pdf'):
+        r = subprocess.run(['pdftotext', '-layout', p, '-'], check=True, capture_output=True)
+        return norm_pdf(r.stdout.decode('utf-8'))
     if shutil.which('textutil'):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, 'x.txt')
@@ -88,7 +147,7 @@ def fill(stem, ans):
 
 def sentences(p):
     return [x for part in re.split(r'\s*‧\s*', p)  # 條列（‧Day 1: …）每條自己一句
-            for x in re.split(r'(?<=[.!?”"])\s+(?=[A-Z“"(　①-⑩])', part) if x.strip()]
+            for x in re.split(r'(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bMrs\.)(?<=[.!?”"])\s+(?=[A-Z“"(　①-⑩])', part) if x.strip()]
 
 def is_zh(s): return bool(re.search(r'[一-鿿]', s))
 
@@ -98,7 +157,13 @@ def unit_key(line):
     if m: return {'Lesson': 'L', 'Week': 'W', 'Quiz': 'Q'}[m.group(1)] + m.group(2)
     m = re.match(r'^第([一二三四五六七八九十])回$', s)
     if m: return 'W%d' % (NUMS.index(m.group(1)) + 1)
-    m = re.match(r'^第三次段考模擬試題\s*第([一二三])回', s)
+    m = re.match(r'^Unit\s*(\d+)(?!\s*[～~–-])\b', s)
+    if m: return 'U' + m.group(1)
+    m = re.match(r'^Review\s*(\d)\s*[–-]\s*(\d)\b', s)
+    if m: return 'R' + m.group(1) + m.group(2)
+    m = re.match(r'^Review\s*(\d)(?!\s*[～~–-])\b', s)
+    if m: return 'R' + m.group(1)
+    m = re.match(r'^(?:第三次段考|期末考)模擬試題\s*第([一二三])回', s)
     if m: return 'M%d' % (NUMS.index(m.group(1)) + 1)
     return None
 
@@ -141,7 +206,7 @@ def mc_items(ls):
             cur = [int(m.group(1)), m.group(2)]
         elif cur and re.match(r'^\([A-D]\)', s):
             cur[1] += ' ' + s
-        elif cur and s and '(A)' not in cur[1]:
+        elif cur and s and ('(A)' not in cur[1] or not re.search(r'\(D\)\s*\S', cur[1])):  # 題幹或選項換行
             cur[1] += ' ' + s  # 題幹換行
         elif s:
             if cur: items.append(cur); cur = None
@@ -225,6 +290,10 @@ def one_blank(s, n, fills, mark):
 def cloze(ls, keys, tag):
     out = []
     for (text, qs), key in zip(cloze_passages(ls), keys):
+        tn = sorted({int(x) for x in re.findall(r'\((\d+)\)', text)})
+        if tn and not set(tn) & set(qs) and len(tn) == len(qs):  # 文章空格 (6)–(10)，題目卻是 (1)–(5)
+            mp = dict(zip(tn, sorted(qs)))
+            text = re.sub(r'\((\d+)\)', lambda m: '(%d)' % mp.get(int(m.group(1)), int(m.group(1))), text)
         ans = {n: qs[n]['ABCD'.index(key[n])] for n in qs if key.get(n, 'X') in 'ABCD'}
         for s in sentences(text):
             for n in dict.fromkeys(int(x) for x in re.findall(r'\((\d+)\)', s)):
@@ -262,7 +331,9 @@ def fill_bank(ls, keys, tag, rnd):
                 others = [v for v in bank.values() if v != ans[n]]
                 rnd.shuffle(others)
                 o = others[:3] + [ans[n]]; rnd.shuffle(o)
-                out.append([f'【{tag}文意選填】{stem}', o, o.index(ans[n]), f'完整句：{fill(stem, ans[n])}'])
+                if stem.startswith('____'): o = [x[0].upper() + x[1:] for x in o]  # 句首的空格：選項大寫開頭
+                a = next(i for i, x in enumerate(o) if x.lower() == ans[n].lower())
+                out.append([f'【{tag}文意選填】{stem}', o, a, f'完整句：{fill(stem, o[a])}'])
     return out
 
 def glossary(txt):
@@ -272,7 +343,7 @@ def glossary(txt):
         if m and len(m.group(1)) <= 30:
             w = m.group(1).strip().lower()
             pos = re.sub(r'\s+', ' ', m.group(2)).strip()
-            zh = re.split(r'\s{2,}|　', m.group(3))[0].strip()
+            zh = re.split(r'\s{2,}|　|：|\s(?=[A-Za-z])', m.group(3))[0].strip()  # 講義的英英解釋不要
             if w not in g: g[w] = f'{m.group(1).strip()} ({pos}) {zh}'
     return g
 
@@ -308,6 +379,39 @@ def word_choice(stem, a, pool, rnd, family=None):
     if len(set(x.lower() for x in o)) < 4: return None
     return o, o.index(a if a[0].isupper() else al)
 
+POS = r'(?:n|v|vt|vi|adj|adv|prep|conj|phr|pron)\.'
+
+def word_list(txt, umap):
+    """講義的單字表（Words for Production／Recognition、Phrases、Vocabulary Bank）→ {單元: [(英文, 詞性, 中文)]}"""
+    out, u, on = {}, None, False
+    for l in txt.split('\n'):
+        s = l.strip()
+        k = unit_key(s)
+        if k: u = k; continue
+        if re.match(r'^(Vocabulary|Words for|Phrases)', s): on = True; continue
+        if re.match(r'^(VOC Practice|Practice|Reading Selection)', s): on = False; continue
+        if not on or umap.get(u) is None: continue
+        m = re.match(r'^\d+\.\s+([a-z][A-Za-z \-’\'/.]*?)\s*(?:\[[^\]]*\]\s*)?((?:' + POS + r'[ ;,]*(?:sing\.|pl\.|\[[CU]\])*[ ;,]*)*)\s*(?:\([^)]*\)\s*)?(?:\[[CU]\]\s*)*([一-鿿（《][^A-Za-z]*)', s)
+        if not m: continue
+        en, pos = m.group(1).strip(' .'), re.sub(r'\s+', ' ', m.group(2)).strip(' ;,')
+        zh = re.sub(r'\s+', '', m.group(3)).strip('，,；;：:').rstrip('（')
+        zh = '；'.join(zh.split('；')[:2])
+        if not zh or len(en) > 40: continue
+        pos = pos or ('phr.' if ' ' in en else '')
+        out.setdefault(umap[u], [])
+        if en.lower() not in [x[0].lower() for x in out[umap[u]]]: out[umap[u]].append((en, pos, zh))
+    return out
+
+def list_questions(words, rnd):
+    qs = []
+    for en, pos, zh in words:
+        same = [w[0] for w in words if w[0] != en and ((' ' in w[0]) == (' ' in en))]
+        if len(same) < 3: same = [w[0] for w in words if w[0] != en]
+        if len(same) < 3: continue
+        o = rnd.sample(same, 3) + [en]; rnd.shuffle(o)
+        qs.append([f'「{zh}」的英文是？', o, o.index(en), f'{en} ({pos}) {zh}' if pos else f'{en} {zh}'])
+    return qs
+
 # ---------- 主流程 ----------
 VOCAB_MC = ('中選英', '英選中', '單字選擇', '詞彙題', '詞彙選擇', '詞彙複習')
 
@@ -329,7 +433,8 @@ def build():
             uid = umap.get(u)
             if not uid: continue
             key = A.get((u, sec), [])
-            lab = {'W': '第%s回 ' % NUMS[int(u[1:]) - 1], 'M': '模擬第%s回 ' % NUMS[int(u[1:]) - 1]}.get(u[0], '')
+            lab = {'W': '第%s回 ', 'M': '模擬第%s回 '}.get(u[0], '%s')
+            lab = lab % NUMS[int(u[1:]) - 1] if u[0] in 'WM' else ''
             tag = lab + ('週作業・' if '週作業' in name else '')
             if sec in VOCAB_MC or sec.startswith('文法選擇') or sec == '文法複習':
                 ks = mc_keys(key)
@@ -372,6 +477,12 @@ def build():
                 units[uid]['c'] += cloze(ls, answer_groups(key), tag)
             elif sec == '文意選填':
                 units[uid]['c'] += fill_bank(ls, answer_groups(key), tag, rnd)
+    if 'wordlist' in CFG:
+        name, umap = CFG['wordlist']
+        txt = next(t for n, _, t in texts if n == name)
+        for uid, ws in word_list(txt, umap).items():
+            print(uid, '單字表', len(ws), '個')
+            units[uid]['v'] = list_questions(ws, rnd) + units[uid]['v']
     return units
 
 def main():
