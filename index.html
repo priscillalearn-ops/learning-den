@@ -555,6 +555,8 @@ const SHAPE={
  spider:['k......k','.k....k.','..kkkk..','kkrkkrkk','..kkkk..','.k.kk.k.','k......k','........'],
  pxmas:['2222222','2111112','211G112','21GGG12','2GGyGG2','21GGG12','2GGGGG2','211o112','2222222'],
  /* 聖誕節新品（2026-11-30） */
+ pfire:['2222222','21r1y12','2rrry12','21r1yy2','2111y12','21t1112','2ttt1P2','21t1PP2','2222222'],
+ winfire:['222222222222','21r112111y12','2rrr121yyy12','21r112111y12','222222222222','21111211P112','2t1112PPP112','tttt1211P112','222222222222'],
  pgift:['2222222','21y1y12','211y112','2rryrr2','2rryrr2','2yyyyy2','2rryrr2','2111112','2222222'],
  winxmas:['222222222222','2w1112111yy2','2111w2111yy2','21w112w11112','222222222222','211G1211w112','21GrG2111G12','2GGGG21GGyG2','222222222222'],
  xtree:['..y...','..G...','.GrG..','.GGG..','GyGGr.','GGGGG.','.2222.','..22..'],
@@ -676,6 +678,11 @@ const SHOP=[
  {id:'lamp_wreath',slot:'lamp',name:'花圈立燈',price:140,g:'lampwreath',c:['#2f7045','#5a3d2b'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
  {id:'rug_cane',slot:'rug',name:'拐杖糖地毯',price:130,g:'rugcane',c:['#2f7045'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
  {id:'bed_xmas',slot:'bed',name:'聖誕星星床',price:350,g:'bedstar',c:['#2f7045','#c8303a'],from:'12-01',until:'12-31',season:'聖誕節',fresh:1},
+ /* 跨年限定（12/31～1/3，from > until 代表跨年） */
+ {id:'hat_party',slot:'hat',name:'跨年派對帽',price:150,hat:'party',c:['#8a5cd6'],from:'12-31',until:'01-03',season:'新年',fresh:1},
+ {id:'top_newyear',slot:'top',name:'新年紅毛衣',price:150,c:['#b02a30'],from:'12-31',until:'01-03',season:'新年',fresh:1},
+ {id:'poster_fireworks',slot:'poster',name:'跨年煙火海報',price:100,g:'pfire',c:['#1d2a5c','#c98a3a'],from:'12-31',until:'01-03',season:'新年',fresh:1},
+ {id:'win_fireworks',slot:'window',name:'跨年煙火窗',price:180,g:'winfire',c:['#1d2a5c','#5a3d2b'],from:'12-31',until:'01-03',season:'新年',fresh:1},
  /* 探險隊才拿得到 */
  {id:'hat_explorer',slot:'hat',name:'探險家帽',price:9999,hat:'cap',c:['#c98a3a'],bundle:'expedition'},
  {id:'pet_babydragon',slot:'pet',name:'小火龍',price:9999,g:'babydragon',bundle:'expedition'},
@@ -837,13 +844,14 @@ function lookOf(l,tier){
 const myLook=()=>lookOf(S.look,S.tier);
 /* 限定商品：只有在期間內買得到（月-日）；單字卡解鎖的東西不能買 */
 const mmdd=()=>today().slice(5);
-const inWin=it=>!it.from||(mmdd()>=it.from&&mmdd()<=it.until);
+/* from > until 代表跨年（例如 12-31～01-03） */
+const inWin=it=>{if(!it.from)return true;const k=mmdd();return it.from<=it.until?k>=it.from&&k<=it.until:k>=it.from||k<=it.until};
 const buyable=it=>!it.cards&&!it.gacha&&!it.bundle&&inWin(it);
 
 /* 角色：帽子（0–2 列）＋臉（3–5）＋衣服（6）＋腳（7），配件疊在上面 */
 const HAT={fisher:['........','..hhhh..','hhhyhhhh'],beret:['........','.hhhhh..','hhhhhhh.'],galaxy:['...pp...','..pypp..','.pppppp.'],straw:['...hh...','.hhyyhh.','hhhhhhhh'],pumpkinhelm:['...G....','.OOOOOO.','OOOOOOOO'],hairlong:['..oooo..','.oooooo.','oooooooo'],ponytail:['..oooo..','.oooooo.','.oooooo.'],bun:['...oo...','..oooo..','.oooooo.'],spiky:['.o.o.o..','.oooooo.','.oooooo.'],curly:['.o.oo.o.','oooooooo','oooooooo'],bob:['..oooo..','.oooooo.','oooooooo'],
   ninja:['..hhhh..','.hhhhhh.','hhhhhhhh'],astro:['..wwww..','.wBBBBw.','wBBBBBBw'],chef:['.wwwwww.','.wwwwww.','..wwww..'],detective:['...hh...','..hhhh..','hhhhhhhh'],pirate:['..kkkk..','.kkwkkk.','kkkkkkkk'],tiara:['...y.y..','..yyyy..','.oooooo.'],elf:['......h.','....hhh.','.hhhhhh.'],
-  witch:['...hh...','..hhh...','hhhhhhhh'],crystal:['...BB...','..BwBB..','.BBBBBB.'],starcrown:['..y.y.y.','.yywyyw.','.yyyyyy.'],grad:['........','hhhhhhhh','..hhhhy.'],rainbow:['...rr...','..yyyy..','.tttttt.'],pumpkin:['...G....','.hhhhhh.','hhhhhhhh'],santa:['......w.','..hhhhh.','wwwwwwww'],hair:['........','..oooo..','.oooooo.'],horns:['.h....h.','.hooooh.','.oooooo.'],mummy:['..hhhh..','.hghhgh.','.hhhhhh.'],wiz:['...hh...','..hhyh..','.hhhhhh.'],helmet:['..hhhh..','.hhhhhh.','.hhhhhh.'],
+  witch:['...hh...','..hhh...','hhhhhhhh'],crystal:['...BB...','..BwBB..','.BBBBBB.'],starcrown:['..y.y.y.','.yywyyw.','.yyyyyy.'],grad:['........','hhhhhhhh','..hhhhy.'],rainbow:['...rr...','..yyyy..','.tttttt.'],pumpkin:['...G....','.hhhhhh.','hhhhhhhh'],santa:['......w.','..hhhhh.','wwwwwwww'],party:['...y....','..hwh...','.hwhwh..'],hair:['........','..oooo..','.oooooo.'],horns:['.h....h.','.hooooh.','.oooooo.'],mummy:['..hhhh..','.hghhgh.','.hhhhhh.'],wiz:['...hh...','..hhyh..','.hhhhhh.'],helmet:['..hhhh..','.hhhhhh.','.hhhhhh.'],
   cap:['........','..hhhh..','.hhhhhhh'],bunny:['.h....h.','.h....h.','.hhhhhh.'],catear:['.h....h.','.hh..hh.','.hhhhhh.'],crown:['........','.h.hh.h.','.hhhhhh.'],beanie:['...w....','..hhhh..','.wwwwww.'],icecrown:['..B.B.B.','.BwBwBw.','.wwwwww.']};
 const HATSIDE={pumpkinhelm:{3:'O......O',4:'O......O'},hairlong:{3:'o......o',4:'o......o',5:'o......o',6:'o......o'},ponytail:{2:'.......o',3:'.......o',4:'.......o'},curly:{3:'o......o',4:'o......o'},bob:{3:'.o....o.',4:'.o....o.'},astro:{3:'.w....w.',4:'.w....w.',5:'.w....w.'},elf:{4:'.s....s.'}};
 const ACC={snowflake:{0:'......w.',1:'.....wBw',2:'......w.'},earmuff:{3:'PP....PP',4:'PP....PP'},bolts:{4:'g......g'},catears:{0:'.k....k.',1:'.kk..kk.'},maple:{1:'......O.',2:'.....OO.'},flowercrown:{2:'.PyPyPy.'},friendband:{6:'P......P'},heartwings:{4:'r......r',5:'rr....rr',6:'r......r'},carrotclip:{0:'......G.',1:'.....OO.'},sunclip:{0:'.....yy.',1:'....ydy.',2:'.....yy.'},starcape:{5:'y......y',6:'y......y',7:'y......y'},ninja:{5:'..kkkk..'},eyepatch:{4:'..kk....'},mustache:{5:'..kkkk..'},freckle:{5:'.P....P.'},fangs:{5:'..w..w..'},mask:{4:'.pkpkpp.'},beard:{5:'..wwww..',6:'..wwww..'},glasses:{4:'..kkkk..'},scarf:{5:'..rrrr..',6:'..rr....'},phones:{3:'.k....k.',4:'.k....k.'},cape:{5:'r......r',6:'r......r',7:'r......r'},headband:{2:'.rrrrrr.'},leaf:{1:'......G.',2:'.....GG.'},moon:{0:'......y.',1:'.....y..'},fairy:{4:'P......P',5:'PP....PP',6:'P......P'},bow:{0:'.....PP.',1:'.....PPP'},bowtie:{6:'..rkkr..'},star:{0:'......y.',1:'.....yyy'},round:{4:'.bkbbkb.'},pearl:{6:'..wccw..'},halo:{0:'..yyyy..'},wings:{4:'w......w',5:'ww....ww',6:'w......w'}};
@@ -930,7 +938,7 @@ function itemThumb(it){
    跟資料庫的 coins_earned() 同一套算法；線上版買東西時由資料庫再算一次，改網頁也灌不了金幣。 */
 const MILESTONES=[[3,20],[7,50],[15,100],[30,200],[60,400],[100,800]];
 /* 活動週（段考週加成）：線上版從資料庫 app_events 讀；單機版用這份。期間內答題、專注、任務金幣 × mult，答題／專注還會隨機掉盲盒券 */
-let EVENTS=[{name:'段考預備週加成',start:'2026-10-05',end:'2026-10-11',mult:2,drop:.4},{name:'段考週加成',start:'2026-10-12',end:'2026-10-18',mult:3,drop:.4},{name:'段考預備週加成',start:'2026-11-16',end:'2026-11-22',mult:2,drop:.4},{name:'段考週加成',start:'2026-11-30',end:'2026-12-03',mult:3,drop:.4}];
+let EVENTS=[{name:'段考預備週加成',start:'2026-10-05',end:'2026-10-11',mult:2,drop:.4},{name:'段考週加成',start:'2026-10-12',end:'2026-10-18',mult:3,drop:.4},{name:'段考預備週加成',start:'2026-11-16',end:'2026-11-22',mult:2,drop:.4},{name:'段考週加成',start:'2026-11-30',end:'2026-12-03',mult:3,drop:.4},{name:'新年加成',start:'2026-12-31',end:'2027-01-03',mult:2,drop:.4},{name:'期末考預備週加成',start:'2027-01-11',end:'2027-01-17',mult:2,drop:.4},{name:'期末考週加成',start:'2027-01-18',end:'2027-01-20',mult:3,drop:.4}];
 const evMult=day=>EVENTS.reduce((m,e)=>day>=e.start&&day<=e.end?Math.max(m,e.mult):m,1);
 const curEvent=()=>EVENTS.filter(e=>today()>=e.start&&today()<=e.end).sort((a,b)=>b.mult-a.mult)[0]||null;
 async function eventRoll(kind){
@@ -2013,6 +2021,8 @@ const halloween=()=>{const d=new Date(),m=d.getMonth()+1;return m===10||(m===11&
 const xmasStage=()=>{const d=new Date(),m=d.getMonth()+1,day=d.getDate();return m===12?4:m===11&&day>=8?3:0};
 const SNOWMAN=[17,10],SNOWMAN2=[13,13];
 const xmasLeft=()=>{const d=new Date();return Math.round((new Date(d.getFullYear(),11,1)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+/* 跨年：12/31～1/3 城市放煙火 */
+const newYear=()=>{const k=mmdd();return k>='12-31'||k<='01-03'};
 const standOn=()=>halloween()||xmasStage()>0;
 function buildCity(){return CITY_MAP.map(r=>[...r])}
 const walk=(x,y)=>x>=0&&y>=0&&x<CW&&y<CH&&!'BTwNQLfc~p'.includes(CITY[y][x])&&!(standOn()&&x===HW_STAND[0]&&y===HW_STAND[1])&&!(xmasHas('snowman')&&x===SNOWMAN[0]&&y===SNOWMAN[1])&&!(xmasStage()>=3&&!halloween()&&x===SNOWMAN2[0]&&y===SNOWMAN2[1])&&!(x===MARKET_AT[0]&&y===MARKET_AT[1])&&!(x===ADV_GATE[0]&&y===ADV_GATE[1]);
@@ -3319,6 +3329,8 @@ function cityDraw(){
       else if(!thanked(p.guide.id)){c.fillStyle='#9fe1cb';c.fillRect(p.px-1,by,2,8);c.fillRect(p.px-4,by+3,8,2);c.fillRect(p.px-3,by+2,6,4);c.fillStyle='#fff';c.fillRect(p.px-1,by+3,1,1)}}
   });
   if(xs>=3){c.fillStyle='rgba(244,236,216,.85)';for(let i=0;i<46;i++){const sx=camX+((i*53+t*(8+i%4*3)+Math.sin(t+i)*6)%(VW*TS)+VW*TS)%(VW*TS),sy=camY+(i*97+t*(14+i%3*6))%(VH*TS);c.fillRect(Math.round(sx),Math.round(sy),i%5?1:2,i%5?1:2)}}
+  if(newYear()){const P=['#ffd166','#d94f4f','#5dcaa5','#f4a6c6','#8fc6f5','#fff6c9'];for(let j=0;j<3;j++){const T=t+j*1.1,n=Math.floor(T/3.3),k=(T%3.3)/3.3,sd=n*7+j*3,bx=camX+20+(sd*53%Math.max(1,VW*TS-40)),by=camY+18+(sd*29%40);
+    if(k<.22){c.fillStyle='#fff6c9';c.fillRect(Math.round(bx),Math.round(by+(1-k/.22)*60),1,2)}else{const q=(k-.22)/.78,r=4+Math.sqrt(q)*30,g=q*q*10;c.globalAlpha=q<.5?1:Math.max(0,2-2*q);if(q<.12){c.fillStyle='#fff';c.fillRect(Math.round(bx)-3,Math.round(by)-3,6,6)}for(let i=0;i<18;i++){const a=i/18*Math.PI*2,X=Math.round(bx+Math.cos(a)*r),Y=Math.round(by+Math.sin(a)*r+g);c.fillStyle=P[sd%P.length];c.fillRect(X-1,Y-1,3,3);c.fillStyle='#fff';c.fillRect(X,Y,1,1);if(i%2){c.fillStyle=P[(sd+2)%P.length];c.fillRect(Math.round(bx+Math.cos(a)*r*.55)-1,Math.round(by+Math.sin(a)*r*.55+g),2,2)}}c.globalAlpha=1}}}
   c.font='7px "DotGothic16", sans-serif';
   if(city.hw){const h=city.hw;c.save();c.setTransform(CSC,0,0,CSC,0,0);const left=Math.max(0,Math.ceil((h.end-performance.now())/1000));c.fillStyle='rgba(15,10,26,.82)';c.fillRect(4,4,118,14);c.fillStyle='#ffd166';c.font='9px "DotGothic16",sans-serif';c.textAlign='left';c.fillText(`糖果 ${h.got}・剩 ${left} 秒・還有 ${h.candies.length} 顆`,8,14);c.restore();c.font='7px "DotGothic16", sans-serif'}
   drawVisitor(c,t);hsDraw(c,t);snowDraw(c,performance.now());c.font='7px "DotGothic16", sans-serif';
@@ -3804,9 +3816,11 @@ async function showStarter(){
 /* ---------- 更新介紹：每次更新後第一次打開跳一次「這次更新了什麼」，我的 → 更新紀錄 可以再看 ----------
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
- {v:'2026-12-10',title:'三民高一第三次段考題庫上線',items:[
+ {v:'2026-12-11',title:'三民高一題庫上線＋跨年活動預告',items:[
   ['book','高一 三民乙版 U7–U8、R2–R3','三民版的同學看過來！第三次段考範圍上線：U7 A Christmas Carol、U8 Brew a Better Life for Coffee Farmers、Review 2–3，加上三回期末模擬試題，共 900 多題。到「更改範圍」選「三民乙版高一第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],
   ['book','單字本：三民 U7–U8、R2–R3','單字本的三民乙版 B1 多了 U7、U8、Review 2–3 三課的單字和片語，用字卡背完再玩小遊戲賺金幣！',()=>renderWordbook('games')],
+  ['star','跨年活動 12/31～1/3','跨年四天城市天空會放煙火，答題、專注金幣 ×2，百貨公司還有四件新年限定：跨年派對帽、新年紅毛衣、煙火海報、煙火窗，只賣這四天！',()=>go('city')],
+  ['book','期末考週加成','1/11～1/17 期末考預備週金幣 ×2，1/18～1/20 期末考週金幣 ×3，認真讀書還會掉盲盒券。',()=>go('daily')],
  ]},
  {v:'2026-12-07b',title:'第三次段考題庫上線＋城市雪仗',items:[
   ['book','高一 龍騰 B1 L7–L9','高一第三次段考範圍上線：三課的單字、文法、綜合測驗、文意選填，再加三回模擬試題，共 560 多題。高一的同學到「更改範圍」選「龍騰高一第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],

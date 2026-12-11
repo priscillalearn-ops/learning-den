@@ -1134,7 +1134,10 @@ alter table public.shop_items add column if not exists gacha_off boolean not nul
 create or replace function public.item_on_sale(it public.shop_items)
 returns boolean language sql stable as $$
   select it.unlock_cards is null and it.gacha is null and (it.avail_from is null
-    or to_char(public.taipei_today(), 'MM-DD') between it.avail_from and it.avail_until);
+    or case when it.avail_from <= it.avail_until   -- avail_from > avail_until 代表跨年（12-31～01-03）
+         then to_char(public.taipei_today(), 'MM-DD') between it.avail_from and it.avail_until
+         else to_char(public.taipei_today(), 'MM-DD') >= it.avail_from
+           or to_char(public.taipei_today(), 'MM-DD') <= it.avail_until end);
 $$;
 
 create or replace function public.buy_item(p_item text)
@@ -1327,6 +1330,10 @@ insert into public.shop_items (id, slot, price, unlock_cards, avail_from, avail_
   ('lamp_wreath', 'lamp', 140, null, '12-01', '12-31', null, null, false),
   ('rug_cane', 'rug', 130, null, '12-01', '12-31', null, null, false),
   ('bed_xmas', 'bed', 350, null, '12-01', '12-31', null, null, false),
+  ('hat_party', 'hat', 150, null, '12-31', '01-03', null, null, false),
+  ('top_newyear', 'top', 150, null, '12-31', '01-03', null, null, false),
+  ('poster_fireworks', 'poster', 100, null, '12-31', '01-03', null, null, false),
+  ('win_fireworks', 'window', 180, null, '12-31', '01-03', null, null, false),
   ('hat_explorer', 'hat', 9999, null, null, null, null, 'expedition', false),
   ('pet_babydragon', 'pet', 9999, null, null, null, null, 'expedition', false),
   ('pet_snowman', 'pet', 9999, null, '12-01', '12-31', null, 'advent', false),
@@ -2308,6 +2315,11 @@ create policy "大家看得到活動" on public.app_events for select to authent
 update public.app_events set name = '段考預備週加成' where name = '段考週加成' and start_day = '2026-10-05';
 insert into public.app_events (name, start_day, end_day, mult, drop_rate)
   values ('段考預備週加成', '2026-10-05', '2026-10-11', 2, 0.4) on conflict (name, start_day) do nothing;
+insert into public.app_events (name, start_day, end_day, mult, drop_rate) values
+  ('新年加成', '2026-12-31', '2027-01-03', 2, 0.4),
+  ('期末考預備週加成', '2027-01-11', '2027-01-17', 2, 0.4),
+  ('期末考週加成', '2027-01-18', '2027-01-20', 3, 0.4)
+  on conflict (name, start_day) do nothing;
 
 create or replace function public.event_mult(d date)
 returns int language sql stable security definer set search_path = public as $$
