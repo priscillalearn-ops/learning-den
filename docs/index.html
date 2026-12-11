@@ -343,7 +343,7 @@ function cardOf(ex,ans){
   return{w:ans,zh:/[\u4e00-\u9fff]/.test(ex||'')?cut(ex):''};
 }
 /* 題庫版本：網站版由 build-site.js 填入各題庫的內容指紋，題庫一改網址就變，手機的離線快取會馬上換新題庫 */
-const BANK_VER={"kid":"80eb2dc783","teen":"4df424ecd1","sage":"1fa94a5e3f","w-kid":"e4e47da507","w-teen":"e76e0b9a69","w-sage":"84f53b0df7"};
+const BANK_VER={"kid":"80eb2dc783","teen":"4df424ecd1","sage":"802a90b0ba","w-kid":"e4e47da507","w-teen":"e76e0b9a69","w-sage":"e3e3bfef29"};
 /* 題庫分成 banks/kid.json、teen.json、sage.json，選了等級才下載（高中題庫很大，國小國中生不用載）。
    由 tools/gept-kid.py、tools/jh-bank.py、tools/import-granny.js 產生。 */
 const SRCS={},QID={},bankLoading={};
@@ -3817,6 +3817,10 @@ async function showStarter(){
 /* ---------- 更新介紹：每次更新後第一次打開跳一次「這次更新了什麼」，我的 → 更新紀錄 可以再看 ----------
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
+ {v:'2026-12-10',title:'三民高一第三次段考題庫上線',items:[
+  ['book','高一 三民乙版 U7–U8、R2–R3','三民版的同學看過來！第三次段考範圍上線：U7 A Christmas Carol、U8 Brew a Better Life for Coffee Farmers、Review 2–3，加上三回期末模擬試題，共 900 多題。到「更改範圍」選「三民乙版高一第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],
+  ['book','單字本：三民 U7–U8、R2–R3','單字本的三民乙版 B1 多了 U7、U8、Review 2–3 三課的單字和片語，用字卡背完再玩小遊戲賺金幣！',()=>renderWordbook('games')],
+ ]},
  {v:'2026-12-07b',title:'第三次段考題庫上線＋城市雪仗',items:[
   ['book','高一 龍騰 B1 L7–L9','高一第三次段考範圍上線：三課的單字、文法、綜合測驗、文意選填，再加三回模擬試題，共 560 多題。高一的同學到「更改範圍」選「龍騰高一第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],
   ['book','高二 龍騰 B3 L7–L9','高二第三次段考範圍上線：講義＋週作業本，共 390 多題。高二的同學到「更改範圍」選「龍騰高二第三次段考」！',()=>{go('daily');setTimeout(()=>{const b=$('#scopeBtn');if(b)b.click()},150)}],
