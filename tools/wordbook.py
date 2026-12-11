@@ -149,7 +149,8 @@ def main():
             book('LT-B3', '龍騰 B3（高二上）', [i for i in ids if re.fullmatch(r'B3L\d', i)]),
             book('LT-EX', '龍騰 段考複習題本', ['B1EXAM3', 'B3EXAM1', 'B5EXAM1'], split=25)]},
         {'name': '三民乙版', 'books': [
-            book('SM-B1', '三民乙版 B1（高一上）', [i for i in ids if re.fullmatch(r'SM1U\d', i)])]},
+            book('SM-B1', '三民乙版 B1（高一上）', [i for i in ids if re.fullmatch(r'SM1(U\d|R23)', i)]),
+            book('SM-EX', '三民乙版 段考複習題本', ['SM1EXAM3'], split=25)]},
         {'name': '學測', 'books': [
             book('GSAT', '學測高頻單字（字根字首）', ['GSAT'], split=25)]},
         {'name': '多益', 'books': [book('TOEIC', '多益商務職場單字', ['TOEIC'], split=25)]},
