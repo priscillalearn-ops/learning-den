@@ -591,7 +591,10 @@ const SHAPE={
  nutcracker:['...yy...','..rrrr..','..rrrr..','..sksk..','..swws..','.yrrrry.','..bbbb..','..k..k..'],
  lampcane:['.rwr','r..w','w..r','...w','...r','...w','...r','...w','...r','.222'],
  winsanta:['222222222222','2w1112yyyy12','2111w2yyyyy2','21w112kkyrr2','2o1o12ko1rr2','222222222222','21w112111w12','2wwww2wwwww2','222222222222'],
- xmasstar:['...yy...','...yy...','yyyyyyyy','.ykyyky.','..yyyy..','.yyPPyy.','.yy..yy.','yy....yy']
+ xmasstar:['...yy...','...yy...','yyyyyyyy','.ykyyky.','..yyyy..','.yyPPyy.','.yy..yy.','yy....yy'],
+ /* 2026 專屬聖誕大禮包限定（2026-12-23） */
+ giftsprite:['.rr..rr.','..ryyr..','rrrrrrrr','.GkGGkG.','.GkGGkG.','.PGwwGP.','.GGGGGG.','.d....d.'],
+ bedsleigh:['r..............r','rr............rr','rrwwrrrrrrrrrrrr','rwwwryrryrryrryr','.rrrrrrrrrrrrrr.','yyyyyyyyyyyyyyyy']
 };
 /* slot：房間 wall floor window poster bed desk chair lamp plant rug pet；服裝 hat top acc */
 const SHOP=[
@@ -762,6 +765,11 @@ const SHOP=[
  {id:'win_santa',slot:'window',name:'聖誕老人飛過窗',price:9999,g:'winsanta',c:['#1d2a5c','#8b5e3c'],gacha:'SR',isNew:1},
  {id:'pet_xmasstar',slot:'pet',name:'聖誕星星精靈',price:9999,g:'xmasstar',gacha:'SSR',isNew:1},
  {id:'hat_xmastree',slot:'hat',name:'聖誕樹帽',price:9999,hat:'xmastree',gacha:'SSR',isNew:1},
+ /* 2026 專屬聖誕大禮包限定：只有拆禮包拿得到，商店不賣、盲盒抽不到、不能拍賣；活動結束後沒有的人就看不到 */
+ {id:'hat_antler',slot:'hat',name:'麋鹿角髮箍',price:9999,hat:'antler',c:['#c98a3a'],bundle:'xmasgift'},
+ {id:'acc_snowwings',slot:'acc',name:'雪晶天使翅膀',price:9999,acc:'snowwings',bundle:'xmasgift'},
+ {id:'pet_giftsprite',slot:'pet',name:'禮物盒精靈',price:9999,g:'giftsprite',bundle:'xmasgift'},
+ {id:'bed_sleigh',slot:'bed',name:'聖誕雪橇床',price:9999,g:'bedsleigh',bundle:'xmasgift'},
  {id:'pet_chick',slot:'pet',name:'新手小雞',price:9999,g:'chick',bundle:'starter'},
  {id:'hat_grad',slot:'hat',name:'畢業方帽',price:9999,hat:'grad',c:['#1a1026'],cards:10},
  {id:'pet_bookfairy',slot:'pet',name:'書本精靈',price:9999,g:'bookfairy',cards:30},
@@ -883,9 +891,9 @@ const buyable=it=>!it.cards&&!it.gacha&&!it.bundle&&inWin(it);
 const HAT={fisher:['........','..hhhh..','hhhyhhhh'],beret:['........','.hhhhh..','hhhhhhh.'],galaxy:['...pp...','..pypp..','.pppppp.'],straw:['...hh...','.hhyyhh.','hhhhhhhh'],pumpkinhelm:['...G....','.OOOOOO.','OOOOOOOO'],hairlong:['..oooo..','.oooooo.','oooooooo'],ponytail:['..oooo..','.oooooo.','.oooooo.'],bun:['...oo...','..oooo..','.oooooo.'],spiky:['.o.o.o..','.oooooo.','.oooooo.'],curly:['.o.oo.o.','oooooooo','oooooooo'],bob:['..oooo..','.oooooo.','oooooooo'],
   ninja:['..hhhh..','.hhhhhh.','hhhhhhhh'],astro:['..wwww..','.wBBBBw.','wBBBBBBw'],chef:['.wwwwww.','.wwwwww.','..wwww..'],detective:['...hh...','..hhhh..','hhhhhhhh'],pirate:['..kkkk..','.kkwkkk.','kkkkkkkk'],tiara:['...y.y..','..yyyy..','.oooooo.'],elf:['......h.','....hhh.','.hhhhhh.'],
   witch:['...hh...','..hhh...','hhhhhhhh'],crystal:['...BB...','..BwBB..','.BBBBBB.'],starcrown:['..y.y.y.','.yywyyw.','.yyyyyy.'],grad:['........','hhhhhhhh','..hhhhy.'],rainbow:['...rr...','..yyyy..','.tttttt.'],pumpkin:['...G....','.hhhhhh.','hhhhhhhh'],santa:['......w.','..hhhhh.','wwwwwwww'],party:['...y....','..hwh...','.hwhwh..'],hair:['........','..oooo..','.oooooo.'],horns:['.h....h.','.hooooh.','.oooooo.'],mummy:['..hhhh..','.hghhgh.','.hhhhhh.'],wiz:['...hh...','..hhyh..','.hhhhhh.'],helmet:['..hhhh..','.hhhhhh.','.hhhhhh.'],
-  cap:['........','..hhhh..','.hhhhhhh'],bunny:['.h....h.','.h....h.','.hhhhhh.'],catear:['.h....h.','.hh..hh.','.hhhhhh.'],crown:['........','.h.hh.h.','.hhhhhh.'],beanie:['...w....','..hhhh..','.wwwwww.'],icecrown:['..B.B.B.','.BwBwBw.','.wwwwww.'],xmastree:['...yy...','..GrGG..','.GGGyGG.']};
+  cap:['........','..hhhh..','.hhhhhhh'],bunny:['.h....h.','.h....h.','.hhhhhh.'],catear:['.h....h.','.hh..hh.','.hhhhhh.'],crown:['........','.h.hh.h.','.hhhhhh.'],beanie:['...w....','..hhhh..','.wwwwww.'],icecrown:['..B.B.B.','.BwBwBw.','.wwwwww.'],xmastree:['...yy...','..GrGG..','.GGGyGG.'],antler:['h.h..h.h','.hh..hh.','.rrrrrr.']};
 const HATSIDE={pumpkinhelm:{3:'O......O',4:'O......O'},hairlong:{3:'o......o',4:'o......o',5:'o......o',6:'o......o'},ponytail:{2:'.......o',3:'.......o',4:'.......o'},curly:{3:'o......o',4:'o......o'},bob:{3:'.o....o.',4:'.o....o.'},astro:{3:'.w....w.',4:'.w....w.',5:'.w....w.'},elf:{4:'.s....s.'}};
-const ACC={bell:{0:'......r.',1:'.....yyy',2:'......y.'},xmaslights:{5:'r......y',6:'G......B',7:'y......r'},snowflake:{0:'......w.',1:'.....wBw',2:'......w.'},earmuff:{3:'PP....PP',4:'PP....PP'},bolts:{4:'g......g'},catears:{0:'.k....k.',1:'.kk..kk.'},maple:{1:'......O.',2:'.....OO.'},flowercrown:{2:'.PyPyPy.'},friendband:{6:'P......P'},heartwings:{4:'r......r',5:'rr....rr',6:'r......r'},carrotclip:{0:'......G.',1:'.....OO.'},sunclip:{0:'.....yy.',1:'....ydy.',2:'.....yy.'},starcape:{5:'y......y',6:'y......y',7:'y......y'},ninja:{5:'..kkkk..'},eyepatch:{4:'..kk....'},mustache:{5:'..kkkk..'},freckle:{5:'.P....P.'},fangs:{5:'..w..w..'},mask:{4:'.pkpkpp.'},beard:{5:'..wwww..',6:'..wwww..'},glasses:{4:'..kkkk..'},scarf:{5:'..rrrr..',6:'..rr....'},phones:{3:'.k....k.',4:'.k....k.'},cape:{5:'r......r',6:'r......r',7:'r......r'},headband:{2:'.rrrrrr.'},leaf:{1:'......G.',2:'.....GG.'},moon:{0:'......y.',1:'.....y..'},fairy:{4:'P......P',5:'PP....PP',6:'P......P'},bow:{0:'.....PP.',1:'.....PPP'},bowtie:{6:'..rkkr..'},star:{0:'......y.',1:'.....yyy'},round:{4:'.bkbbkb.'},pearl:{6:'..wccw..'},halo:{0:'..yyyy..'},wings:{4:'w......w',5:'ww....ww',6:'w......w'}};
+const ACC={snowwings:{3:'B......B',4:'Bw....wB',5:'wB....Bw',6:'B......B'},bell:{0:'......r.',1:'.....yyy',2:'......y.'},xmaslights:{5:'r......y',6:'G......B',7:'y......r'},snowflake:{0:'......w.',1:'.....wBw',2:'......w.'},earmuff:{3:'PP....PP',4:'PP....PP'},bolts:{4:'g......g'},catears:{0:'.k....k.',1:'.kk..kk.'},maple:{1:'......O.',2:'.....OO.'},flowercrown:{2:'.PyPyPy.'},friendband:{6:'P......P'},heartwings:{4:'r......r',5:'rr....rr',6:'r......r'},carrotclip:{0:'......G.',1:'.....OO.'},sunclip:{0:'.....yy.',1:'....ydy.',2:'.....yy.'},starcape:{5:'y......y',6:'y......y',7:'y......y'},ninja:{5:'..kkkk..'},eyepatch:{4:'..kk....'},mustache:{5:'..kkkk..'},freckle:{5:'.P....P.'},fangs:{5:'..w..w..'},mask:{4:'.pkpkpp.'},beard:{5:'..wwww..',6:'..wwww..'},glasses:{4:'..kkkk..'},scarf:{5:'..rrrr..',6:'..rr....'},phones:{3:'.k....k.',4:'.k....k.'},cape:{5:'r......r',6:'r......r',7:'r......r'},headband:{2:'.rrrrrr.'},leaf:{1:'......G.',2:'.....GG.'},moon:{0:'......y.',1:'.....y..'},fairy:{4:'P......P',5:'PP....PP',6:'P......P'},bow:{0:'.....PP.',1:'.....PPP'},bowtie:{6:'..rkkr..'},star:{0:'......y.',1:'.....yyy'},round:{4:'.bkbbkb.'},pearl:{6:'..wccw..'},halo:{0:'..yyyy..'},wings:{4:'w......w',5:'ww....ww',6:'w......w'}};
 function avatarGrid(outfit){
   const hat=ITEM[outfit.hat]||ITEM.hat_none,top=ITEM[outfit.top]||ITEM.top_blue,acc=ITEM[outfit.acc];
   const g=[...HAT[hat.hat||'hair'],'..ssss..','..ksks..','..ssss..','.cccccc.','..n..n..'];
@@ -1062,11 +1070,11 @@ function renderShop(cat,from){
    ${preview}
    <div class="chips">${[['room','房間'],['pet','寵物'],['wear','服裝']].map(([k,n])=>`<button class="chip" data-sc="${k}" aria-pressed="${shopCat===k}">${n}</button>`).join('')}</div>
    ${slots.map(([slot,name])=>`<div><p class="small" style="margin:0 0 6px">${name}</p>
-     <div class="shop">${SHOP.filter(i=>i.slot===slot&&(inWin(i)||owns(i.id))).map(it=>{
+     <div class="shop">${SHOP.filter(i=>i.slot===slot&&(inWin(i)&&(i.bundle!=='xmasgift'||xgiftOpen())||owns(i.id))).map(it=>{
        const on=(slot in L.room?L.room[slot]:L.outfit[slot])===it.id,own=owns(it.id);
        return `<button class="sitem${on?' on':''}" data-it="${it.id}">${itemThumb(it)}<span>${esc(it.name)}${it.fresh&&!own?' <b style="color:var(--coral)">新</b>':''}</span>
-         ${it.gacha?`<span class="pill" style="background:${RARITY[it.gacha][1]};color:var(--night)">${it.old?'絕版':'盲盒'} ${it.gacha}</span>`:it.rare?'<span class="pill" style="background:var(--gold);color:var(--night)">稀有</span>':it.season?`<span class="pill" style="background:var(--coral);color:var(--night)">${it.season}限定・到 ${it.until.replace('-','/')}</span>`:''}
-         <span class="price">${on?'使用中':own?(it.cards?'已解鎖':it.price?'已擁有':'免費'):it.bundle?(it.bundle==='invite'?'邀請限定':it.bundle==='farm'?'花園交換':it.bundle==='friend'?'好感度獎勵':it.bundle==='fish'?'釣魚圖鑑獎勵':it.bundle==='advent'?'降臨月曆獎勵':it.bundle==='expedition'?'探險隊寶物':'禮包限定'):it.gacha?(it.old?'已絕版':'盲盒限定'):it.cards?`收集 ${it.cards} 張單字卡`:`<span data-s="coin" data-z="2"></span>${it.price}`}</span></button>`}).join('')}</div></div>`).join('')}
+         ${it.gacha?`<span class="pill" style="background:${RARITY[it.gacha][1]};color:var(--night)">${it.old?'絕版':'盲盒'} ${it.gacha}</span>`:it.rare?'<span class="pill" style="background:var(--gold);color:var(--night)">稀有</span>':it.bundle==='xmasgift'?'<span class="pill" style="background:var(--coral);color:var(--night)">2026 聖誕限定</span>':it.season?`<span class="pill" style="background:var(--coral);color:var(--night)">${it.season}限定・到 ${it.until.replace('-','/')}</span>`:''}
+         <span class="price">${on?'使用中':own?(it.cards?'已解鎖':it.price?'已擁有':'免費'):it.bundle?(it.bundle==='invite'?'邀請限定':it.bundle==='farm'?'花園交換':it.bundle==='friend'?'好感度獎勵':it.bundle==='fish'?'釣魚圖鑑獎勵':it.bundle==='advent'?'降臨月曆獎勵':it.bundle==='expedition'?'探險隊寶物':it.bundle==='xmasgift'?'聖誕禮包限定':'禮包限定'):it.gacha?(it.old?'已絕版':'盲盒限定'):it.cards?`收集 ${it.cards} 張單字卡`:`<span data-s="coin" data-z="2"></span>${it.price}`}</span></button>`}).join('')}</div></div>`).join('')}
    <p class="demo" style="text-align:left;line-height:1.6">答今日一題 +10（答對再 +5）・專注每分鐘 +1（每天最多 ${FOCUS_CAP}）・連續打卡 3／7／15／30 天有額外獎勵。</p>`;
   paintSprites($('#view'));
   $('#sback').onclick=()=>shopFrom==='home'?renderHome():go(shopFrom);
@@ -1082,7 +1090,7 @@ function pickItem(it){
   if(owns(it.id)){equip(it);return}
   if(it.cards){const n=Object.keys(S.cards).length;modal(`<div style="display:flex;justify-content:center">${itemThumb(it)}</div><h2 style="text-align:center">${esc(it.name)}</h2><p style="text-align:center;margin:0;line-height:1.6">收集 ${it.cards} 張單字卡就會自動得到，不能用金幣買。<br>你現在有 ${n} 張，還差 ${Math.max(0,it.cards-n)} 張。</p><button class="btn" data-close>好</button>`);return}
   if(it.gacha){toast(it.old?`${it.name}是絕版盲盒獎品，許願池抽不到了，可以去玩家拍賣場找找看`:`${it.name}要在城市廣場的許願池抽（${it.gacha}），或去玩家拍賣場跟同學買`);return}
-  if(it.bundle){toast(it.bundle==='invite'?`${it.name}：成功邀請 3 位好友就能得到`:it.bundle==='farm'?`${it.name}：用花園收成的作物到交換所換`:it.bundle==='friend'?`${it.name}：和好友的好感度升級才拿得到`:it.bundle==='fish'?`${it.name}：魚圖鑑 14 種全部收齊就送你`:it.bundle==='advent'?`${it.name}：降臨月曆開滿 ${it.id==='pet_snowman'?10:20} 格就送你`:it.bundle==='expedition'?`${it.name}：派探險隊去洞穴、城堡，運氣好就會帶回來`:`${it.name}是新手大禮包限定的`);return}
+  if(it.bundle){toast(it.bundle==='invite'?`${it.name}：成功邀請 3 位好友就能得到`:it.bundle==='farm'?`${it.name}：用花園收成的作物到交換所換`:it.bundle==='friend'?`${it.name}：和好友的好感度升級才拿得到`:it.bundle==='fish'?`${it.name}：魚圖鑑 14 種全部收齊就送你`:it.bundle==='advent'?`${it.name}：降臨月曆開滿 ${it.id==='pet_snowman'?10:20} 格就送你`:it.bundle==='expedition'?`${it.name}：派探險隊去洞穴、城堡，運氣好就會帶回來`:it.bundle==='xmasgift'?`${it.name}：拆開專屬聖誕大禮包就有，點廣場的聖誕樹（到 12/31）`:`${it.name}是新手大禮包限定的`);return}
   if(!inWin(it)){toast('這個限定商品現在沒有販售');return}
   const bal=coins();
   const m=modal(`<div style="display:flex;justify-content:center">${itemThumb(it)}</div>
@@ -1907,7 +1915,7 @@ async function gGacha(){
     <div style="display:flex;justify-content:center;padding:6px 0"><span data-s="capsule" data-z="14" id="gmach" style="display:block"></span></div>
     <p class="small" style="margin:0;text-align:center">在廣場的許願池投下金幣，許一個願，盲盒就會浮上來！</p>
     <div class="flist">
-      <button class="btn gold" id="ggift" hidden>🎁 拆開專屬聖誕大禮包（${XGIFT_TICKETS} 張盲盒券）</button>
+      <button class="btn gold" id="ggift" hidden>🎁 拆開專屬聖誕大禮包（限定商品＋${XGIFT_TICKETS} 張券）</button>
       ${g.tickets?`<button class="btn gold" id="gticket">用盲盒券抽一次（還有 ${g.tickets} 張）</button>`:''}
       ${canFree?'<button class="btn gold" id="gfree">今天的免費抽（答完今日一題的獎勵）</button>':!S.answers[dkey()]?'<p class="small" style="margin:0;text-align:center">答完今日一題，就能免費抽一次</p>':''}
       <div class="row"><button class="btn" id="g1">${GACHA_ONE} 金幣抽一次</button><button class="btn mint" id="g10">${GACHA_TEN} 金幣十連抽</button></div>
@@ -2648,7 +2656,7 @@ const AUC_CATS=[['all','全部'],['wear','服裝'],['room','房間'],['pet','寵
 const aucCat=it=>['hat','top','acc','hair','skin'].includes(it.slot)?'wear':it.slot==='pet'?'pet':it.slot==='ride'?'ride':'room';
 const aucSuggest=it=>it.gacha?{N:50,R:120,SR:400,SSR:1000}[it.gacha]:it.price;
 let aucTab='browse',aucFilter='all',aucSeenAt=0;
-function aucPill(it){return it.gacha?`<span class="pill" style="background:${RARITY[it.gacha][1]};color:var(--night)">${it.old?'絕版':'盲盒'} ${it.gacha}</span>`:it.rare?'<span class="pill" style="background:var(--gold);color:var(--night)">稀有</span>':it.season?`<span class="pill" style="background:var(--coral);color:var(--night)">${esc(it.season)}</span>`:''}
+function aucPill(it){return it.gacha?`<span class="pill" style="background:${RARITY[it.gacha][1]};color:var(--night)">${it.old?'絕版':'盲盒'} ${it.gacha}</span>`:it.rare?'<span class="pill" style="background:var(--gold);color:var(--night)">稀有</span>':it.bundle==='xmasgift'?'<span class="pill" style="background:var(--coral);color:var(--night)">2026 聖誕限定</span>':it.season?`<span class="pill" style="background:var(--coral);color:var(--night)">${esc(it.season)}</span>`:''}
 /* 有東西上架、賣掉、買到之後：更新收藏和錢包；穿在身上的被賣掉就換回預設 */
 function aucUnequip(id){
   const L=S.look||{};let ch=false;
@@ -3848,9 +3856,9 @@ async function showStarter(){
   return true;
 }
 /* ---------- 專屬聖誕大禮包（12/31 前，2026，每個帳號領一次） ----------
-   內容：盲盒抽卡包＝10 張盲盒券。線上版由資料庫 claim_xmas_gift() 確認沒領過才發（supabase/update-2026-12-23-專屬聖誕大禮包.sql）；
+   內容：4 件禮包限定商品（bundle:'xmasgift'，商店和盲盒都沒有）＋10 張盲盒券。線上版由資料庫 claim_xmas_gift() 確認沒領過才發（supabase/update-2026-12-23-專屬聖誕大禮包.sql）；
    資料表還沒建好時查詢會失敗，禮包就先不出現。每天第一次打開會自動跳，也可以從聖誕樹、許願池再打開。 */
-const XGIFT_TICKETS=10,xgiftYear=()=>new Date().getFullYear();
+const XGIFT_TICKETS=10,XGIFT_ITEMS=['hat_antler','acc_snowwings','pet_giftsprite','bed_sleigh'],xgiftYear=()=>new Date().getFullYear();
 const xgiftOpen=()=>today()>='2026-12-23'&&today()<='2026-12-31';
 let xgiftAsked=false;
 async function xgiftReady(){
@@ -3865,7 +3873,7 @@ async function showXmasGift(){
   return new Promise(done=>{
     const m=modal(`<h2 style="text-align:center;color:var(--gold)">專屬聖誕大禮包</h2>
       <div style="display:flex;justify-content:center"><span data-s="gift" data-z="12" id="xgbox" style="display:block"></span></div>
-      <p style="text-align:center;margin:0;line-height:1.7">給 <b style="color:var(--gold)">${esc(S.name)}</b>：<br>謝謝你今年陪大家一起讀書，聖誕快樂！</p>
+      <p style="text-align:center;margin:0;line-height:1.7">給 <b style="color:var(--gold)">${esc(S.name)}</b>：<br>謝謝你今年陪大家一起讀書，聖誕快樂！<br><span class="small">裡面有 ${XGIFT_ITEMS.length} 件聖誕限定商品，只有這份禮包拿得到。</span></p>
       <button class="btn gold" id="xgopen">拆開禮物</button><button class="btn ghost" id="xgx">等一下再拆</button>`);
     m.onclick=null;
     const close=()=>{m.remove();done(true)};
@@ -3873,15 +3881,16 @@ async function showXmasGift(){
     m.querySelector('#xgopen').onclick=async e=>{
       const b=e.currentTarget;b.disabled=true;
       if(ONLINE){const r=await cloud.rpc('claim_xmas_gift');if(!r){b.disabled=false;return}
-        gstate().tickets=r.tickets;S.xgift=xgiftYear();save();if(!r.claimed){toast('這份禮包已經領過了');close();return}}
-      else{gstate().tickets+=XGIFT_TICKETS;S.xgift=xgiftYear();save()}
+        gstate().tickets=r.tickets;S.xgift=xgiftYear();XGIFT_ITEMS.forEach(id=>S.owned[id]=0);save();if(!r.claimed){toast('這份禮包已經領過了');close();return}}
+      else{gstate().tickets+=XGIFT_TICKETS;XGIFT_ITEMS.forEach(id=>S.owned[id]=0);S.xgift=xgiftYear();save()}
       gsfx('win');
-      m.firstElementChild.innerHTML=`<h2 style="text-align:center;color:var(--gold)">盲盒抽卡包 × ${XGIFT_TICKETS} 抽！</h2>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:260px;margin:0 auto">${'<span data-s="capsule" data-z="4"></span>'.repeat(XGIFT_TICKETS)}</div>
-        <p style="text-align:center;margin:0;line-height:1.7">${XGIFT_TICKETS} 張盲盒券已經放進你的背包，不花金幣，也不算每天 ${GACHA_DAY} 抽的上限。<br><span class="small">現在有 ${gstate().tickets} 張，沒有使用期限。</span></p>
-        <button class="btn gold" id="xggo">去許願池抽</button><button class="btn ghost" id="xgok">先收著</button>`;
+      m.firstElementChild.innerHTML=`<h2 style="text-align:center;color:var(--gold)">拿到聖誕限定商品！</h2>
+        <div class="shop" style="grid-template-columns:1fr 1fr">${XGIFT_ITEMS.map(id=>`<div class="sitem" style="border-color:var(--coral)">${itemThumb(ITEM[id])}<span>${esc(ITEM[id].name)}</span><span class="pill" style="background:var(--coral);color:var(--night)">2026 聖誕限定</span></div>`).join('')}</div>
+        <div class="frow" style="padding:10px"><span data-s="capsule" data-z="4"></span><span class="grow"><span style="font-size:16px">盲盒券 × ${XGIFT_TICKETS}</span><br><span class="small">到許願池免費抽，沒有使用期限</span></span></div>
+        <button class="btn gold" id="xgwear">換上全套</button><button class="btn" id="xggo">去許願池抽</button><button class="btn ghost" id="xgok">先收著</button>`;
       paintSprites(m);
       m.querySelector('#xggo').onclick=()=>{m.remove();gGacha();done('go')};
+      m.querySelector('#xgwear').onclick=()=>{m.remove();const L=myLook();S.look={...S.look,outfit:{...L.outfit,hat:'hat_antler',acc:'acc_snowwings'},room:{...L.room,pet:'pet_giftsprite',bed:'bed_sleigh'}};saveLook();renderHome();done('go')};
       m.querySelector('#xgok').onclick=close;
     };
   });
@@ -3890,7 +3899,7 @@ async function showXmasGift(){
    以後每次更新：在最前面加一筆 {v:'日期',title,items:[[圖,標題,說明,前往]]}。 */
 const CHANGES=[
  {v:'2026-12-23',title:'專屬聖誕大禮包',items:[
-  ['gift','聖誕大禮包：10 張盲盒券','每個人都有一份！到 12/31 為止登入就能拆，拿到 10 張盲盒券，可以到許願池免費抽 10 次。還沒拆的話，點廣場的聖誕樹也能打開。',()=>go('city')],
+  ['gift','4 件聖誕限定商品＋10 張盲盒券','每個人都有一份，到 12/31 為止登入就能拆！麋鹿角髮箍、雪晶天使翅膀、禮物盒精靈、聖誕雪橇床，商店和盲盒都沒有，只有禮包才拿得到。還沒拆的話，點廣場的聖誕樹也能打開。',()=>go('city')],
  ]},
  {v:'2026-12-20',title:'聖誕盲盒加碼：新品 10 款',items:[
   ['capsule','聖誕盲盒加碼 10 款','城市廣場的許願池加碼聖誕新品：聖誕星星精靈、聖誕樹帽（SSR）、聖誕彩燈披風、聖誕老人飛過窗（SR）、胡桃鉗士兵、拐杖糖立燈、聖誕綠毛衣、聖誕紅盆栽、聖誕襪海報、鈴鐺髮夾！冬季雪夜系列也還抽得到。',()=>gGacha()],
@@ -4109,7 +4118,7 @@ function dailyGreet(force){
   if(!S.tutorialDone){showTutorial();return}
   if(!S.starterDone){showStarter().then(shown=>{if(!shown)dailyGreet(force)});return}
   if(S.seenVer!==CHANGES[0].v){showWhatsNew().then(()=>dailyGreet(force));return}
-  if(!xgiftAsked&&xgiftOpen()&&S.xgift!==xgiftYear()){xgiftAsked=true;showXmasGift().then(r=>{if(r!=='go')dailyGreet(force)});return}
+  if(!xgiftAsked&&xgiftOpen()&&S.xgift!==xgiftYear()){xgiftAsked=true;showXmasGift().then(()=>dailyGreet(force));return}
   if(S.loginDay!==today()){showLoginReward().then(()=>dailyGreet(force));return}
   if(!force&&S.lastGreet===today())return;
   S.lastGreet=today();save();
