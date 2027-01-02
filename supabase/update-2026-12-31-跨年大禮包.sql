@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 2027 跨年大禮包（2026-12-31；整份重跑也沒關係）
 -- 每個帳號領一次：4 件跨年限定商品（煙火頭飾、跨年派對眼鏡、2027 福氣小羊、倒數彩球燈）＋10 張盲盒券（許願池免費抽，不花金幣、不算每日 10 抽）。
--- 領取期間：12/31～1/3（台北時間）。券沒有使用期限。year 固定記 2027，所以 12/31 領過的人 1/1 不能再領一次。
+-- 領取期間：12/31～1/10（台北時間；1/2 延長，原本到 1/3）。券沒有使用期限。year 固定記 2027，所以 12/31 領過的人 1/1 不能再領一次。
 -- 限定商品只有禮包拿得到：不能買、盲盒抽不到、不能拍賣（bundle = 'nygift'）。
 -- 新增 4 筆商品、1 張資料表 ny_gift_claims、1 個函式 claim_ny_gift()；不改任何現有的表、函式和機率。
 -- 請先執行這份、再合併 PR：更新紀錄會公告禮包，先開好才領得到（還沒跑時網頁只是不出現禮包，不會壞）。
@@ -32,7 +32,7 @@ declare got boolean; d date := public.taipei_today();
 begin
   if auth.uid() is null then raise exception '請先登入'; end if;
   if not exists (select 1 from public.profiles where id = auth.uid()) then raise exception '請先建立角色'; end if;
-  if d < date '2026-12-31' or d > date '2027-01-03' then raise exception '跨年大禮包的領取時間結束了'; end if;
+  if d < date '2026-12-31' or d > date '2027-01-10' then raise exception '跨年大禮包的領取時間結束了'; end if;
   perform pg_advisory_xact_lock(hashtext(auth.uid()::text));
   insert into public.ny_gift_claims (user_id, year) values (auth.uid(), 2027)
     on conflict (user_id, year) do nothing;
